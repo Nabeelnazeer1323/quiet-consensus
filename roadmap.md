@@ -6,7 +6,7 @@ Source: uploaded spec + Batch 1 plan. One phase at a time; each phase must pass 
 - [x] 1. App shell, desktop frame, safe areas, 3 themes (Calm Slate / Editorial Paper / Warm Organic)
 - [x] 2. Domain types, mock question/comment repositories, 13 seed questions, Rule-of-10 helper
 - [x] 3. identityService (handle, 5-word passphrase, SHA-256 vault, login, fresh session, demographics)
-- [ ] 4. Focus feed + blind-to-revealed vote flow (voteService, haptics hook, motion)
+- [x] 4. Focus feed + blind-to-revealed vote flow (voteService, haptics hook, motion)
 - [ ] 5. Stream view sharing vote state
 - [ ] 6. Calibration pacing + baseline profile prompt
 - [ ] 7. Analysis drawer: Perspectives, X-Ray, comments, Rule-of-10 masking
@@ -17,3 +17,4 @@ Source: uploaded spec + Batch 1 plan. One phase at a time; each phase must pass 
 ## Smoke path (manual, every phase)
 Open app → no login wall → Focus/Stream toggle → profile opens with handle → switch all 3 themes.
 Later phases add: vote (blind before, revealed after) → reload keeps vote → switch view keeps vote → drawer → Rule-of-10 locks → login with passphrase.
+Phase 4 note: Focus deck = questions unanswered when it opened; answered ones move to Stream (step 5). Perspectives pull-bar comes with the drawer in step 7.

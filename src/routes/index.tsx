@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/app/AppShell";
+import { questionsQuery } from "@/services/queries";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -12,5 +13,6 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(questionsQuery),
   component: AppShell,
 });
