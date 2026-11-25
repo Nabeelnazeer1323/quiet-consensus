@@ -1,0 +1,19 @@
+# Roadmap — Batch 1 (anonymous Q&A)
+
+Source: uploaded spec + Batch 1 plan. One phase at a time; each phase must pass `bunx vitest run` + build + its smoke check before the next starts.
+
+- [x] 0. Baseline: test setup, regression suite skeleton, roadmap
+- [x] 1. App shell, desktop frame, safe areas, 3 themes (Calm Slate / Editorial Paper / Warm Organic)
+- [x] 2. Domain types, mock question/comment repositories, 13 seed questions, Rule-of-10 helper
+- [x] 3. identityService (handle, 5-word passphrase, SHA-256 vault, login, fresh session, demographics)
+- [ ] 4. Focus feed + blind-to-revealed vote flow (voteService, haptics hook, motion)
+- [ ] 5. Stream view sharing vote state
+- [ ] 6. Calibration pacing + baseline profile prompt
+- [ ] 7. Analysis drawer: Perspectives, X-Ray, comments, Rule-of-10 masking
+- [ ] 8. Profile sheet: Life Mirror, passphrase reveal/copy, keychain form, login modal, recovery card PNG + QR, #restore= prefill, clear data
+- [ ] 9. Builder card, end-of-batch workshop, Question Studio
+- [ ] 10. PWA manifest/offline, accessibility, release pass
+
+## Smoke path (manual, every phase)
+Open app → no login wall → Focus/Stream toggle → profile opens with handle → switch all 3 themes.
+Later phases add: vote (blind before, revealed after) → reload keeps vote → switch view keeps vote → drawer → Rule-of-10 locks → login with passphrase.

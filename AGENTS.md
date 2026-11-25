@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- UI depends only on typed contracts in `src/types` and services in `src/services`; never read localStorage or seed files from components — keeps the backend swap and a future Capacitor iOS/Android wrapper zero-change for screens.
+- Browser/device capabilities (storage, random/crypto, haptics, downloads, URL) live behind `src/platform/*` adapters so native builds can replace them.
+- All identity/session persistence stays inside `src/services/identityService.ts` (Phase 2 swaps it to an HttpOnly cookie); per-persona data uses `personaKey(profileId, …)`; no fingerprinting, email, phone or passwords.
+- App storage keys use the `aqa.` prefix so "Clear All Local Data" wipes exactly app state.
+- Colors/fonts come only from semantic tokens in `src/styles/tokens.css` (themes via `html[data-theme]`); `src/test/no-hardcoded-colors.test.ts` enforces this for `src/components/app`.
+- Rule of 10: demographic slices with sampleSize < 10 never render a percentage; use `isSliceVisible` from `src/domain/privacy.ts`.
+- Build in phases per `roadmap.md`; every phase adds tests and runs the full suite before moving on.

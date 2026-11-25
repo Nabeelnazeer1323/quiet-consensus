@@ -1,0 +1,84 @@
+/*
+ * Semantic design tokens. Components reference ONLY these (via Tailwind utilities
+ * mapped in styles.css). Themes are swapped with <html data-theme="...">.
+ */
+:root,
+[data-theme="calm-slate"] {
+  --bg-canvas: oklch(0.19 0.012 250);
+  --bg-card: oklch(0.225 0.013 250);
+  --bg-elevated: oklch(0.26 0.014 250);
+  --bg-drawer: oklch(0.235 0.013 250);
+  --bg-subtle-tint: oklch(0.3 0.015 250 / 0.5);
+  --text-primary: oklch(0.95 0.008 90);
+  --text-secondary: oklch(0.78 0.01 250);
+  --text-muted: oklch(0.6 0.012 250);
+  --border-subtle: oklch(0.32 0.012 250);
+  --border-active: oklch(0.7 0.05 200);
+  --bar-track: oklch(0.28 0.012 250);
+  --bar-fill-default: oklch(0.42 0.02 250);
+  --bar-fill-user: oklch(0.74 0.07 195);
+  --accent-primary: oklch(0.78 0.08 195);
+  --accent-primary-fg: oklch(0.2 0.02 250);
+  --accent-anomaly: oklch(0.78 0.12 70);
+  --builder-tone: oklch(0.72 0.09 60);
+  --font-display: "Newsreader", Georgia, serif;
+  --font-body: "Geist", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --frame-shadow: 0 30px 80px -30px oklch(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+[data-theme="editorial-paper"] {
+  --bg-canvas: oklch(0.97 0.012 85);
+  --bg-card: oklch(0.985 0.008 85);
+  --bg-elevated: oklch(1 0 0);
+  --bg-drawer: oklch(0.985 0.008 85);
+  --bg-subtle-tint: oklch(0.92 0.015 85 / 0.6);
+  --text-primary: oklch(0.17 0.01 60);
+  --text-secondary: oklch(0.36 0.01 60);
+  --text-muted: oklch(0.52 0.01 60);
+  --border-subtle: oklch(0.88 0.012 80);
+  --border-active: oklch(0.2 0.01 60);
+  --bar-track: oklch(0.92 0.01 80);
+  --bar-fill-default: oklch(0.78 0.012 70);
+  --bar-fill-user: oklch(0.22 0.01 60);
+  --accent-primary: oklch(0.2 0.01 60);
+  --accent-primary-fg: oklch(0.97 0.012 85);
+  --accent-anomaly: oklch(0.55 0.17 30);
+  --builder-tone: oklch(0.55 0.12 50);
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Source Serif 4", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --frame-shadow: 0 30px 80px -40px oklch(0.3 0.03 60 / 0.35);
+  color-scheme: light;
+}
+
+[data-theme="warm-organic"] {
+  --bg-canvas: oklch(0.2 0.02 50);
+  --bg-card: oklch(0.24 0.022 50);
+  --bg-elevated: oklch(0.28 0.025 50);
+  --bg-drawer: oklch(0.25 0.022 50);
+  --bg-subtle-tint: oklch(0.32 0.03 55 / 0.5);
+  --text-primary: oklch(0.94 0.02 80);
+  --text-secondary: oklch(0.8 0.025 70);
+  --text-muted: oklch(0.62 0.025 60);
+  --border-subtle: oklch(0.34 0.025 50);
+  --border-active: oklch(0.72 0.1 60);
+  --bar-track: oklch(0.3 0.022 50);
+  --bar-fill-default: oklch(0.45 0.03 50);
+  --bar-fill-user: oklch(0.72 0.11 55);
+  --accent-primary: oklch(0.76 0.11 60);
+  --accent-primary-fg: oklch(0.2 0.02 50);
+  --accent-anomaly: oklch(0.72 0.12 140);
+  --builder-tone: oklch(0.78 0.1 85);
+  --font-display: "Young Serif", Georgia, serif;
+  --font-body: "Figtree", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
+  --frame-shadow: 0 30px 80px -30px oklch(0.1 0.02 40 / 0.6);
+  color-scheme: dark;
+}
+
+/* Mood modifiers — applied with data-mood on a card. */
+[data-mood="quirk"] { --mood-surface: var(--bg-card); --mood-border: var(--border-subtle); }
+[data-mood="benchmark"] { --mood-surface: color-mix(in oklab, var(--bg-card) 85%, var(--bg-canvas)); --mood-border: var(--border-subtle); }
+[data-mood="builder"] { --mood-surface: var(--bg-card); --mood-border: color-mix(in oklab, var(--builder-tone) 55%, transparent); }
