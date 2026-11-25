@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { calibrationService, type BaselinePromptStatus } from "@/services/calibrationService";
 import type { ViewMode } from "@/types/domain";
 import { IdentityProvider, useAnonymousIdentity } from "@/hooks/useAnonymousIdentity";
 import { useTheme } from "@/hooks/useTheme";
@@ -27,7 +28,14 @@ function ShellBody() {
   const { theme, setTheme } = useTheme();
   const { data: questions } = useSuspenseQuery(questionsQuery);
   const { profile } = useAnonymousIdentity();
-  const { ready } = useVotes();
+  const { ready: votesReady } = useVotes();
+  const [baseline, setBaseline] = useState<{ pid: string; status: BaselinePromptStatus } | null>(null);
+  useEffect(() => {
+    if (!profile) return;
+    const pid = profile.id;
+    void calibrationService.getBaselinePromptStatus(pid).then((status) => setBaseline({ pid, status }));
+  }, [profile?.id]);
+  const ready = votesReady && !!profile && baseline?.pid === profile.id;
 
   return (
     <>
@@ -38,7 +46,7 @@ function ShellBody() {
           {ready && profile && (
             <div key={profile.id} className="h-full">
               <div className={view === "focus" ? "h-full" : "hidden"}>
-                <FocusFeed questions={questions} />
+                <FocusFeed questions={questions} baselineStatus={baseline!.status} />
               </div>
               <div className={view === "stream" ? "h-full" : "hidden"}>
                 <StreamFeed questions={questions} />
