@@ -1,5 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { MotionConfig } from "motion/react";
+import { OfflineBanner } from "./OfflineBanner";
 import { calibrationService, type BaselinePromptStatus } from "@/services/calibrationService";
 import type { ViewMode } from "@/types/domain";
 import { IdentityProvider, useAnonymousIdentity } from "@/hooks/useAnonymousIdentity";
@@ -19,11 +21,13 @@ import type { StreamFilter } from "@/domain/streamFilters";
 
 export function AppShell() {
   return (
-    <IdentityProvider>
-      <VotesProvider>
-        <ShellBody />
-      </VotesProvider>
-    </IdentityProvider>
+    <MotionConfig reducedMotion="user">
+      <IdentityProvider>
+        <VotesProvider>
+          <ShellBody />
+        </VotesProvider>
+      </IdentityProvider>
+    </MotionConfig>
   );
 }
 
@@ -65,6 +69,7 @@ function ShellBody() {
     <>
       <AppFrame>
         <AppHeader view={view} onViewChange={setView} onOpenProfile={() => setProfileOpen(true)} />
+        <OfflineBanner />
         <main className="relative min-h-0 flex-1" data-testid={`view-${view}`}>
           {/* Both views stay mounted so switching keeps scroll position and the Focus deck. */}
           {ready && profile && (
