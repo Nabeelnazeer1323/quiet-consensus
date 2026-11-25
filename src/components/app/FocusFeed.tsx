@@ -16,7 +16,15 @@ import { QuestionCard } from "./QuestionCard";
  * live in Stream (prevents cherry-picking). Parent keys this by profile id.
  * Calibration pacing counts Focus answers only.
  */
-export function FocusFeed({ questions, baselineStatus }: { questions: Question[]; baselineStatus: BaselinePromptStatus }) {
+export function FocusFeed({
+  questions,
+  baselineStatus,
+  onOpenAnalysis,
+}: {
+  questions: Question[];
+  baselineStatus: BaselinePromptStatus;
+  onOpenAnalysis: (id: string) => void;
+}) {
   const { votes, vote } = useVotes();
   const { profile, updateDemographics } = useAnonymousIdentity();
   const pacing = useCalibrationPacing(profile!.id);
@@ -60,6 +68,7 @@ export function FocusFeed({ questions, baselineStatus }: { questions: Question[]
                 pacing.record(q.id, g, q.distribution[optionId ?? ""] ?? 0);
                 setCalibrating(null);
               }}
+              onOpenAnalysis={() => onOpenAnalysis(q.id)}
               perceptionGap={rec?.guess ? perceptionGapCopy(rec.guess, rec.actualPct) : undefined}
             />
           </Fragment>

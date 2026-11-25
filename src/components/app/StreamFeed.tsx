@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import type { Question } from "@/types/domain";
 import { StreamCard } from "./StreamCard";
 
-export function StreamFeed({ questions }: { questions: Question[] }) {
+export function StreamFeed({ questions, onOpenAnalysis }: { questions: Question[]; onOpenAnalysis: (id: string) => void }) {
   const { votes, vote } = useVotes();
   const [filter, setFilter] = useState<StreamFilter>("all");
   const answered = useMemo(() => new Set(Object.keys(votes)), [votes]);
@@ -31,7 +31,7 @@ export function StreamFeed({ questions }: { questions: Question[] }) {
       <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3" style={{ overflowAnchor: "none" }}>
         <div className="flex flex-col gap-2.5">
           {list.map((q) => (
-            <StreamCard key={q.id} question={q} votedOptionId={votes[q.id]?.optionId} onVote={(o) => void vote(q.id, o)} />
+            <StreamCard key={q.id} question={q} votedOptionId={votes[q.id]?.optionId} onVote={(o) => void vote(q.id, o)} onOpenAnalysis={() => onOpenAnalysis(q.id)} />
           ))}
           {list.length === 0 && (
             <p className="py-16 text-center text-sm text-fg-muted">

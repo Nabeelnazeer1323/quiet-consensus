@@ -7,10 +7,12 @@ export function StreamCard({
   question,
   votedOptionId,
   onVote,
+  onOpenAnalysis,
 }: {
   question: Question;
   votedOptionId: string | undefined;
   onVote: (optionId: string) => void;
+  onOpenAnalysis?: () => void;
 }) {
   const revealed = votedOptionId !== undefined;
   return (
@@ -26,14 +28,14 @@ export function StreamCard({
       <h3 className="mb-3 text-[15px] leading-snug font-medium text-fg">{question.prompt}</h3>
       <MorphingResultBars question={question} votedOptionId={votedOptionId} onVote={onVote} compact />
       {revealed && (
-        <div className="mt-2.5 flex flex-col gap-1">
+        <button onClick={onOpenAnalysis} aria-label="Open perspectives" className="mt-2.5 flex w-full flex-col gap-1 text-left">
           <p className="truncate text-[13px] text-fg-secondary" title={question.plotTwist}>
             {question.plotTwist}
           </p>
           <p className="font-data text-xs text-fg-muted">
             {compactCount(question.perspectiveCount)} perspectives • {compactCount(question.totalVotes)} votes
           </p>
-        </div>
+        </button>
       )}
     </article>
   );

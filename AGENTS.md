@@ -38,3 +38,4 @@ use the editor.
 - Rule of 10: demographic slices with sampleSize < 10 never render a percentage; use `isSliceVisible` from `src/domain/privacy.ts`.
 - Build in phases per `roadmap.md`; every phase adds tests and runs the full suite before moving on.
 - Votes have one source of truth (`VotesProvider`/`useVotes`, backed by `voteService`, per persona); Focus and Stream must both read it rather than keep copies.
+- X-Ray rows come from `buildXRayRows` (src/domain/xray.ts), which strips distribution data from under-10 slices so components cannot render a masked percentage.

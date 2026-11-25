@@ -14,6 +14,7 @@ export function QuestionCard({
   calibrating = false,
   onCalibrate,
   perceptionGap,
+  onOpenAnalysis,
 }: {
   question: Question;
   votedOptionId: string | undefined;
@@ -22,6 +23,7 @@ export function QuestionCard({
   calibrating?: boolean;
   onCalibrate?: (guess: CalibrationGuess | null) => void;
   perceptionGap?: string | undefined;
+  onOpenAnalysis?: () => void;
 }) {
   const revealed = votedOptionId !== undefined && !calibrating;
   return (
@@ -71,9 +73,15 @@ export function QuestionCard({
           <MorphingResultBars question={question} votedOptionId={votedOptionId} onVote={onVote} />
         )}
         {revealed && (
-          <p className="pt-1 text-center font-data text-xs text-fg-muted">
-            {question.totalVotes.toLocaleString("en-US")} votes
-          </p>
+          <button
+            onClick={onOpenAnalysis}
+            className="group flex flex-col items-center gap-1.5 pt-1"
+            aria-label="Explore Perspectives & X-Ray"
+          >
+            <span className="h-1 w-10 rounded-full bg-line transition-colors group-hover:bg-line-active" aria-hidden />
+            <span className="text-sm text-fg-secondary">Explore Perspectives &amp; X-Ray</span>
+            <span className="font-data text-xs text-fg-muted">{question.totalVotes.toLocaleString("en-US")} votes</span>
+          </button>
         )}
       </div>
     </article>

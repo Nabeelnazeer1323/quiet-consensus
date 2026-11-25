@@ -11,6 +11,7 @@ import { AppHeader } from "./AppHeader";
 import { FocusFeed } from "./FocusFeed";
 import { StreamFeed } from "./StreamFeed";
 import { ProfileSheet } from "./ProfileSheet";
+import { AnalysisDrawer } from "./AnalysisDrawer";
 
 export function AppShell() {
   return (
@@ -28,7 +29,8 @@ function ShellBody() {
   const { theme, setTheme } = useTheme();
   const { data: questions } = useSuspenseQuery(questionsQuery);
   const { profile } = useAnonymousIdentity();
-  const { ready: votesReady } = useVotes();
+  const { ready: votesReady, votes } = useVotes();
+  const [analysisId, setAnalysisId] = useState<string | null>(null);
   const [baseline, setBaseline] = useState<{ pid: string; status: BaselinePromptStatus } | null>(null);
   useEffect(() => {
     if (!profile) return;
@@ -46,16 +48,21 @@ function ShellBody() {
           {ready && profile && (
             <div key={profile.id} className="h-full">
               <div className={view === "focus" ? "h-full" : "hidden"}>
-                <FocusFeed questions={questions} baselineStatus={baseline!.status} />
+                <FocusFeed questions={questions} baselineStatus={baseline!.status} onOpenAnalysis={setAnalysisId} />
               </div>
               <div className={view === "stream" ? "h-full" : "hidden"}>
-                <StreamFeed questions={questions} />
+                <StreamFeed questions={questions} onOpenAnalysis={setAnalysisId} />
               </div>
             </div>
           )}
         </main>
         <div className="pb-safe" />
       </AppFrame>
+      <AnalysisDrawer
+        question={questions.find((q) => q.id === analysisId) ?? null}
+        myOptionId={analysisId ? votes[analysisId]?.optionId : undefined}
+        onClose={() => setAnalysisId(null)}
+      />
       <ProfileSheet open={profileOpen} onOpenChange={setProfileOpen} theme={theme} onThemeChange={setTheme} />
     </>
   );
