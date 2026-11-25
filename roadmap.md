@@ -10,7 +10,7 @@ Source: uploaded spec + Batch 1 plan. One phase at a time; each phase must pass 
 - [x] 5. Stream view sharing vote state
 - [x] 6. Calibration pacing + baseline profile prompt
 - [x] 7. Analysis drawer: Perspectives, X-Ray, comments, Rule-of-10 masking
-- [ ] 8. Profile sheet: Life Mirror, passphrase reveal/copy, keychain form, login modal, recovery card PNG + QR, #restore= prefill, clear data
+- [x] 8. Profile sheet: Life Mirror, passphrase reveal/copy, keychain form, login modal, recovery card PNG + QR, #restore= prefill, clear data
 - [ ] 9. Builder card, end-of-batch workshop, Question Studio
 - [ ] 10. PWA manifest/offline, accessibility, release pass
 
@@ -21,3 +21,4 @@ Phase 4 note: Focus deck = questions unanswered when it opened; answered ones mo
 Phase 5 note: Focus and Stream stay mounted together (hidden toggle) so switching never loses scroll or deck state. Tapping answered Stream cards opens the drawer in step 7.
 Phase 6 note: calibration pacing counts Focus answers only (cooldown 6, new persona starts at 3); baseline prompt appears as the 3rd Focus card until answered or skipped. Profile editing of age/field comes in step 8.
 Phase 7 note: drawer opens only for answered questions (Focus pull-bar, Stream metadata row). Seed data has no City/Area slices yet, so that tab shows an empty state. Posted comments are device-local and visible to every persona on the device (like a server would).
+Phase 8 note: QR verified by decoding the downloaded PNG (restore URL). "Question Studio" entry in the sheet comes with step 9. Clear All Local Data reloads the app on purpose.

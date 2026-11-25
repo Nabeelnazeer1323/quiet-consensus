@@ -10,7 +10,9 @@ import { AppFrame } from "./AppFrame";
 import { AppHeader } from "./AppHeader";
 import { FocusFeed } from "./FocusFeed";
 import { StreamFeed } from "./StreamFeed";
-import { ProfileSheet } from "./ProfileSheet";
+import { LifeMirrorSheet } from "./LifeMirrorSheet";
+import { LoginModal } from "./LoginModal";
+import { consumeRestoreFragment } from "@/platform/restoreLink";
 import { AnalysisDrawer } from "./AnalysisDrawer";
 
 export function AppShell() {
@@ -31,6 +33,22 @@ function ShellBody() {
   const { profile } = useAnonymousIdentity();
   const { ready: votesReady, votes } = useVotes();
   const [analysisId, setAnalysisId] = useState<string | null>(null);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [restorePrefill, setRestorePrefill] = useState<string | undefined>(undefined);
+
+  // #restore=<passphrase> deep link (Recovery Card QR): prefill login, scrub the URL at once.
+  useEffect(() => {
+    const check = () => {
+      const value = consumeRestoreFragment();
+      if (value) {
+        setRestorePrefill(value);
+        setLoginOpen(true);
+      }
+    };
+    check();
+    window.addEventListener("hashchange", check); // link opened while the app is already open
+    return () => window.removeEventListener("hashchange", check);
+  }, []);
   const [baseline, setBaseline] = useState<{ pid: string; status: BaselinePromptStatus } | null>(null);
   useEffect(() => {
     if (!profile) return;
@@ -63,7 +81,26 @@ function ShellBody() {
         myOptionId={analysisId ? votes[analysisId]?.optionId : undefined}
         onClose={() => setAnalysisId(null)}
       />
-      <ProfileSheet open={profileOpen} onOpenChange={setProfileOpen} theme={theme} onThemeChange={setTheme} />
+      <LifeMirrorSheet
+        open={profileOpen}
+        onOpenChange={setProfileOpen}
+        theme={theme}
+        onThemeChange={setTheme}
+        questions={questions}
+        onOpenLogin={() => {
+          setRestorePrefill(undefined);
+          setLoginOpen(true);
+        }}
+      />
+      <LoginModal
+        open={loginOpen}
+        onOpenChange={setLoginOpen}
+        prefill={restorePrefill}
+        onSuccess={() => {
+          setProfileOpen(false);
+          setAnalysisId(null);
+        }}
+      />
     </>
   );
 }

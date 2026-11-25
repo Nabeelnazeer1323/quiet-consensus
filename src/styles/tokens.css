@@ -82,3 +82,12 @@
 [data-mood="quirk"] { --mood-surface: var(--bg-card); --mood-border: var(--border-subtle); }
 [data-mood="benchmark"] { --mood-surface: color-mix(in oklab, var(--bg-card) 85%, var(--bg-canvas)); --mood-border: var(--border-subtle); }
 [data-mood="builder"] { --mood-surface: var(--bg-card); --mood-border: color-mix(in oklab, var(--builder-tone) 55%, transparent); }
+
+/* Recovery card stays matte-black in every theme; QR sits on a light inset for scannability. */
+:root {
+  --recovery-bg: oklch(0.16 0.005 250);
+  --recovery-fg: oklch(0.95 0.005 90);
+  --recovery-muted: oklch(0.65 0.01 250);
+  --recovery-qr-bg: oklch(0.98 0 0);
+  --recovery-qr-fg: oklch(0.12 0 0);
+}

@@ -24,7 +24,7 @@ describe("App shell", () => {
   it("silently creates an anonymous handle with no login wall", async () => {
     renderApp();
     fireEvent.click(await screen.findByLabelText(/Life Mirror/));
-    expect(await screen.findByText(/^[a-z]+-[a-z]+-\d{2}$/)).toBeInTheDocument();
+    expect((await screen.findAllByText(/^[a-z]+-[a-z]+-\d{2}$/))[0]).toBeInTheDocument();
     expect(screen.queryByText(/email address|password|sign up/i)).toBeNull();
   });
 });

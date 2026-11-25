@@ -90,6 +90,11 @@
   --color-signal-fg: var(--accent-primary-fg);
   --color-anomaly: var(--accent-anomaly);
   --color-builder: var(--builder-tone);
+  --color-recovery: var(--recovery-bg);
+  --color-recovery-fg: var(--recovery-fg);
+  --color-recovery-muted: var(--recovery-muted);
+  --color-recovery-qr: var(--recovery-qr-bg);
+  --color-recovery-qr-fg: var(--recovery-qr-fg);
   --color-mood-surface: var(--mood-surface, var(--bg-card));
   --color-mood-border: var(--mood-border, var(--border-subtle));
   --font-headline: var(--font-display);
