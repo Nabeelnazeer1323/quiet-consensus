@@ -31,6 +31,7 @@ export function LifeMirrorSheet({
   onThemeChange,
   questions,
   onOpenLogin,
+  onOpenStudio,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -38,6 +39,7 @@ export function LifeMirrorSheet({
   onThemeChange: (t: ThemeId) => void;
   questions: Question[];
   onOpenLogin: () => void;
+  onOpenStudio: () => void;
 }) {
   const { profile, passphrase, startFresh, updateDemographics } = useAnonymousIdentity();
   const { votes } = useVotes();
@@ -169,6 +171,12 @@ export function LifeMirrorSheet({
               <PillRow label="Age" options={AGE_BRACKETS} value={profile?.demographics?.ageBracket} onPick={(v) => void updateDemographics({ ageBracket: v })} />
               <div className="h-3" />
               <PillRow label="Field" options={FIELDS} value={profile?.demographics?.field} onPick={(v) => void updateDemographics({ field: v })} />
+            </Section>
+
+            <Section title="Question Studio">
+              <button onClick={onOpenStudio} className="min-h-11 w-full rounded-xl border border-line text-sm text-fg-secondary hover:bg-tint">
+                Suggest a question for Batch #2
+              </button>
             </Section>
 
             <Section title="Theme">

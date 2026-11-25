@@ -9,6 +9,8 @@ import { calibrationService } from "@/services/calibrationService";
 import type { Question } from "@/types/domain";
 import { BaselinePromptCard } from "./BaselinePromptCard";
 import { QuestionCard } from "./QuestionCard";
+import { EndOfBatchWorkshop } from "./EndOfBatchWorkshop";
+import { buildFocusDeck } from "@/domain/focusDeck";
 
 /**
  * Snap feed of questions this persona hadn't answered when the deck opened.
@@ -20,15 +22,19 @@ export function FocusFeed({
   questions,
   baselineStatus,
   onOpenAnalysis,
+  onSuggest,
+  onBrowseTrending,
 }: {
   questions: Question[];
   baselineStatus: BaselinePromptStatus;
   onOpenAnalysis: (id: string) => void;
+  onSuggest: () => void;
+  onBrowseTrending: () => void;
 }) {
   const { votes, vote } = useVotes();
   const { profile, updateDemographics } = useAnonymousIdentity();
   const pacing = useCalibrationPacing(profile!.id);
-  const [deck] = useState(() => questions.filter((q) => !votes[q.id]));
+  const [deck] = useState(() => buildFocusDeck(questions, new Set(Object.keys(votes))));
   const [showBaseline] = useState(() => baselineStatus === "pending" && !profile?.demographics?.ageBracket);
   const [calibrating, setCalibrating] = useState<string | null>(null);
 
@@ -75,10 +81,7 @@ export function FocusFeed({
         );
       })}
       {showBaseline && deck.length < BASELINE_PROMPT_POSITION && baseline}
-      <section className="flex h-full snap-start flex-col items-center justify-center gap-3 px-8 text-center" data-testid="end-of-deck">
-        <p className="font-headline text-2xl text-fg">You've reached the end of Batch #1.</p>
-        <p className="text-sm text-fg-muted">The workshop for Batch #2 arrives in a later step.</p>
-      </section>
+      <EndOfBatchWorkshop onSuggest={onSuggest} onBrowseTrending={onBrowseTrending} />
     </div>
   );
 }

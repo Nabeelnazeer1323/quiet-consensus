@@ -14,6 +14,8 @@ import { LifeMirrorSheet } from "./LifeMirrorSheet";
 import { LoginModal } from "./LoginModal";
 import { consumeRestoreFragment } from "@/platform/restoreLink";
 import { AnalysisDrawer } from "./AnalysisDrawer";
+import { QuestionStudioModal } from "./QuestionStudioModal";
+import type { StreamFilter } from "@/domain/streamFilters";
 
 export function AppShell() {
   return (
@@ -34,6 +36,8 @@ function ShellBody() {
   const { ready: votesReady, votes } = useVotes();
   const [analysisId, setAnalysisId] = useState<string | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [studioOpen, setStudioOpen] = useState(false);
+  const [streamFilter, setStreamFilter] = useState<StreamFilter>("all");
   const [restorePrefill, setRestorePrefill] = useState<string | undefined>(undefined);
 
   // #restore=<passphrase> deep link (Recovery Card QR): prefill login, scrub the URL at once.
@@ -66,10 +70,16 @@ function ShellBody() {
           {ready && profile && (
             <div key={profile.id} className="h-full">
               <div className={view === "focus" ? "h-full" : "hidden"}>
-                <FocusFeed questions={questions} baselineStatus={baseline!.status} onOpenAnalysis={setAnalysisId} />
+                <FocusFeed questions={questions} baselineStatus={baseline!.status} onOpenAnalysis={setAnalysisId}
+                  onSuggest={() => setStudioOpen(true)}
+                  onBrowseTrending={() => {
+                    setStreamFilter("trending");
+                    setView("stream");
+                  }}
+                />
               </div>
               <div className={view === "stream" ? "h-full" : "hidden"}>
-                <StreamFeed questions={questions} onOpenAnalysis={setAnalysisId} />
+                <StreamFeed questions={questions} onOpenAnalysis={setAnalysisId} filter={streamFilter} onFilterChange={setStreamFilter} />
               </div>
             </div>
           )}
@@ -87,11 +97,16 @@ function ShellBody() {
         theme={theme}
         onThemeChange={setTheme}
         questions={questions}
+        onOpenStudio={() => {
+          setProfileOpen(false);
+          setStudioOpen(true);
+        }}
         onOpenLogin={() => {
           setRestorePrefill(undefined);
           setLoginOpen(true);
         }}
       />
+      <QuestionStudioModal open={studioOpen} onOpenChange={setStudioOpen} questions={questions} />
       <LoginModal
         open={loginOpen}
         onOpenChange={setLoginOpen}
@@ -99,6 +114,7 @@ function ShellBody() {
         onSuccess={() => {
           setProfileOpen(false);
           setAnalysisId(null);
+          setStudioOpen(false);
         }}
       />
     </>

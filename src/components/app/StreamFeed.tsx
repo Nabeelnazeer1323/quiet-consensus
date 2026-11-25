@@ -1,13 +1,22 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { applyStreamFilter, STREAM_FILTERS, type StreamFilter } from "@/domain/streamFilters";
 import { useVotes } from "@/hooks/useVotes";
 import { cn } from "@/lib/utils";
 import type { Question } from "@/types/domain";
 import { StreamCard } from "./StreamCard";
 
-export function StreamFeed({ questions, onOpenAnalysis }: { questions: Question[]; onOpenAnalysis: (id: string) => void }) {
+export function StreamFeed({
+  questions,
+  onOpenAnalysis,
+  filter,
+  onFilterChange,
+}: {
+  questions: Question[];
+  onOpenAnalysis: (id: string) => void;
+  filter: StreamFilter;
+  onFilterChange: (f: StreamFilter) => void;
+}) {
   const { votes, vote } = useVotes();
-  const [filter, setFilter] = useState<StreamFilter>("all");
   const answered = useMemo(() => new Set(Object.keys(votes)), [votes]);
   const list = applyStreamFilter(questions, filter, answered);
 
@@ -18,7 +27,7 @@ export function StreamFeed({ questions, onOpenAnalysis }: { questions: Question[
           <button
             key={f.id}
             aria-pressed={filter === f.id}
-            onClick={() => setFilter(f.id)}
+            onClick={() => onFilterChange(f.id)}
             className={cn(
               "shrink-0 rounded-full border px-3 py-1 text-[13px] transition-colors",
               filter === f.id ? "border-line-active bg-elevated text-fg" : "border-line text-fg-muted hover:text-fg-secondary",
