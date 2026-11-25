@@ -7,7 +7,7 @@ Source: uploaded spec + Batch 1 plan. One phase at a time; each phase must pass 
 - [x] 2. Domain types, mock question/comment repositories, 13 seed questions, Rule-of-10 helper
 - [x] 3. identityService (handle, 5-word passphrase, SHA-256 vault, login, fresh session, demographics)
 - [x] 4. Focus feed + blind-to-revealed vote flow (voteService, haptics hook, motion)
-- [ ] 5. Stream view sharing vote state
+- [x] 5. Stream view sharing vote state
 - [ ] 6. Calibration pacing + baseline profile prompt
 - [ ] 7. Analysis drawer: Perspectives, X-Ray, comments, Rule-of-10 masking
 - [ ] 8. Profile sheet: Life Mirror, passphrase reveal/copy, keychain form, login modal, recovery card PNG + QR, #restore= prefill, clear data
@@ -18,3 +18,4 @@ Source: uploaded spec + Batch 1 plan. One phase at a time; each phase must pass 
 Open app → no login wall → Focus/Stream toggle → profile opens with handle → switch all 3 themes.
 Later phases add: vote (blind before, revealed after) → reload keeps vote → switch view keeps vote → drawer → Rule-of-10 locks → login with passphrase.
 Phase 4 note: Focus deck = questions unanswered when it opened; answered ones move to Stream (step 5). Perspectives pull-bar comes with the drawer in step 7.
+Phase 5 note: Focus and Stream stay mounted together (hidden toggle) so switching never loses scroll or deck state. Tapping answered Stream cards opens the drawer in step 7.

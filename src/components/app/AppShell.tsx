@@ -8,6 +8,7 @@ import { questionsQuery } from "@/services/queries";
 import { AppFrame } from "./AppFrame";
 import { AppHeader } from "./AppHeader";
 import { FocusFeed } from "./FocusFeed";
+import { StreamFeed } from "./StreamFeed";
 import { ProfileSheet } from "./ProfileSheet";
 
 export function AppShell() {
@@ -33,14 +34,15 @@ function ShellBody() {
       <AppFrame>
         <AppHeader view={view} onViewChange={setView} onOpenProfile={() => setProfileOpen(true)} />
         <main className="relative min-h-0 flex-1" data-testid={`view-${view}`}>
-          {view === "focus" ? (
-            ready && profile ? (
-              <FocusFeed key={profile.id} questions={questions} />
-            ) : null
-          ) : (
-            <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
-              <p className="font-headline text-3xl leading-tight text-fg">Scan what everyone's answering.</p>
-              <p className="text-sm text-fg-muted">The Stream feed arrives in the next step.</p>
+          {/* Both views stay mounted so switching keeps scroll position and the Focus deck. */}
+          {ready && profile && (
+            <div key={profile.id} className="h-full">
+              <div className={view === "focus" ? "h-full" : "hidden"}>
+                <FocusFeed questions={questions} />
+              </div>
+              <div className={view === "stream" ? "h-full" : "hidden"}>
+                <StreamFeed questions={questions} />
+              </div>
             </div>
           )}
         </main>
