@@ -15,7 +15,7 @@ export const MOCK_QUESTIONS: Question[] = [
     prompt: "In the last month, have you felt like a fraud at work who's about to be found out?",
     topic: "Work", mood: "benchmark", calibrationEligible: true, trending: true,
     options: opts("Yes", "No"), totalVotes: 12480, perspectiveCount: 1420, distribution: dist(71, 29),
-    plotTwist: "Plot Twist: People 32–40 report it more often than new grads — 78% vs 64%.",
+    plotTwist: "People 32–40 report it more often than new grads — 78% vs 64%.",
     breakdowns: {
       age: [s("18–24", 2100, 64, 36), s("25–31", 5400, 70, 30), s("32–40", 3200, 78, 22), s("41+", 1780, 69, 31)],
       industry: [s("Tech", 4100, 76, 24), s("Creative", 2300, 74, 26), s("Finance/Biz", 2600, 66, 34), s("Healthcare", 1500, 61, 39)],
@@ -27,7 +27,7 @@ export const MOCK_QUESTIONS: Question[] = [
     prompt: "Could you cover three months of expenses tomorrow if your income stopped?",
     topic: "Money", mood: "benchmark", calibrationEligible: true,
     options: opts("Yes", "No"), totalVotes: 9870, perspectiveCount: 860, distribution: dist(38, 62),
-    plotTwist: "Plot Twist: Renters living alone are 1.6x more likely to have the cushion than those with roommates.",
+    plotTwist: "Renters living alone are 1.6x more likely to have the cushion than those with roommates.",
     breakdowns: {
       age: [s("18–24", 1600, 21, 79), s("25–31", 4500, 36, 64), s("32–40", 2700, 49, 51), s("41+", 1070, 55, 45)],
       industry: [s("Tech", 3200, 52, 48), s("Creative", 1800, 24, 76), s("Finance/Biz", 2400, 47, 53), s("Student", 900, 9, 91)],
@@ -39,7 +39,7 @@ export const MOCK_QUESTIONS: Question[] = [
     prompt: "Do you rehearse phone calls in your head before dialing?",
     topic: "Quirks", mood: "quirk", calibrationEligible: false, trending: true,
     options: opts("Every time", "Sometimes", "Never"), totalVotes: 15230, perspectiveCount: 2100, distribution: dist(41, 44, 15),
-    plotTwist: "Plot Twist: People in Healthcare are the least likely to rehearse — only 22% always do.",
+    plotTwist: "People in Healthcare are the least likely to rehearse — only 22% always do.",
     breakdowns: {
       age: [s("18–24", 3800, 55, 37, 8), s("25–31", 6200, 43, 45, 12), s("32–40", 3400, 31, 49, 20), s("41+", 1830, 20, 50, 30)],
       industry: [s("Tech", 4800, 47, 41, 12), s("Creative", 3100, 45, 44, 11), s("Healthcare", 1700, 22, 50, 28), s("Finance/Biz", 2600, 33, 48, 19)],
@@ -51,7 +51,7 @@ export const MOCK_QUESTIONS: Question[] = [
     prompt: "Do you feel behind where your peers are in life right now?",
     topic: "Life", mood: "benchmark", calibrationEligible: true,
     options: opts("Yes", "No"), totalVotes: 11040, perspectiveCount: 1310, distribution: dist(66, 34),
-    plotTwist: "Plot Twist: People who feel most 'on track' are also the most likely to say they're unhappy at work.",
+    plotTwist: "People who feel most 'on track' are also the most likely to say they're unhappy at work.",
     breakdowns: {
       age: [s("18–24", 2200, 61, 39), s("25–31", 5100, 73, 27), s("32–40", 2600, 62, 38), s("41+", 1140, 51, 49)],
       industry: [s("Tech", 3500, 63, 37), s("Creative", 2400, 74, 26), s("Finance/Biz", 2300, 60, 40), s("Other", 6, 50, 50)],
@@ -63,7 +63,7 @@ export const MOCK_QUESTIONS: Question[] = [
     prompt: "I'm building this solo so we have one honest corner of the internet. What should I build next?",
     topic: "Life", mood: "builder", calibrationEligible: false,
     options: opts("City-by-city filters", "Submit your own questions"), totalVotes: 1840, perspectiveCount: 210, distribution: dist(43, 57),
-    plotTwist: "Plot Twist: Founding 100 members lean 2-to-1 toward city filters.",
+    plotTwist: "Founding 100 members lean 2-to-1 toward city filters.",
     builderNote:
       "Thank you for being here this early — every vote on this card goes straight onto my whiteboard. I read every perspective below, and I'll post what I decided right here.",
     breakdowns: {
@@ -76,7 +76,7 @@ export const MOCK_QUESTIONS: Question[] = [
     prompt: "Have you faked being happy in a room full of people this month?",
     topic: "Life", mood: "benchmark", calibrationEligible: true,
     options: opts("Yes", "No"), totalVotes: 10320, perspectiveCount: 1180, distribution: dist(74, 26),
-    plotTwist: "Plot Twist: People living with a partner admit it almost as often as people living alone.",
+    plotTwist: "People living with a partner admit it almost as often as people living alone.",
     breakdowns: {
       age: [s("18–24", 2500, 79, 21), s("25–31", 4700, 75, 25), s("32–40", 2200, 70, 30), s("41+", 920, 63, 37)],
       industry: [s("Tech", 3300, 72, 28), s("Creative", 2200, 80, 20), s("Healthcare", 1400, 77, 23)],
@@ -88,7 +88,7 @@ export const MOCK_QUESTIONS: Question[] = [
     prompt: "Have you bailed on plans last-minute just to stay on the couch?",
     topic: "Relationships", mood: "quirk", calibrationEligible: false,
     options: opts("Yes, no regrets", "Yes, felt guilty", "Never"), totalVotes: 13650, perspectiveCount: 1560, distribution: dist(34, 52, 14),
-    plotTwist: "Plot Twist: 18–24s feel guilty far more often — 61% vs 40% for 32–40s.",
+    plotTwist: "18–24s feel guilty far more often — 61% vs 40% for 32–40s.",
     breakdowns: {
       age: [s("18–24", 3600, 27, 61, 12), s("25–31", 5900, 33, 53, 14), s("32–40", 3000, 44, 40, 16), s("41+", 1150, 46, 37, 17)],
       industry: [s("Tech", 4200, 39, 49, 12), s("Creative", 2900, 33, 56, 11), s("Healthcare", 1300, 25, 52, 23)],
@@ -100,7 +100,7 @@ export const MOCK_QUESTIONS: Question[] = [
     prompt: "How many people could you call at 3 a.m. in a real emergency?",
     topic: "Relationships", mood: "benchmark", calibrationEligible: false,
     options: opts("None", "1", "2–3", "4+"), totalVotes: 8920, perspectiveCount: 970, distribution: dist(12, 31, 39, 18),
-    plotTwist: "Plot Twist: People who moved cities in the last 3 years are 2.4x more likely to say 'None'.",
+    plotTwist: "People who moved cities in the last 3 years are 2.4x more likely to say 'None'.",
     breakdowns: {
       age: [s("18–24", 1900, 9, 26, 42, 23), s("25–31", 4100, 13, 32, 38, 17), s("32–40", 2100, 14, 33, 38, 15), s("41+", 820, 11, 34, 37, 18)],
       industry: [s("Tech", 2900, 15, 33, 37, 15), s("Creative", 1800, 11, 29, 40, 20), s("Student", 7, 0, 29, 43, 28)],
@@ -112,7 +112,7 @@ export const MOCK_QUESTIONS: Question[] = [
     prompt: "Would you be comfortable if your partner scrolled through your phone right now?",
     topic: "Relationships", mood: "quirk", calibrationEligible: false,
     options: opts("Totally fine", "Mildly nervous", "Absolutely not"), totalVotes: 11780, perspectiveCount: 1640, distribution: dist(39, 43, 18),
-    plotTwist: "Plot Twist: The 'totally fine' crowd grows with age — 52% of 41+ vs 31% of 18–24s.",
+    plotTwist: "The 'totally fine' crowd grows with age — 52% of 41+ vs 31% of 18–24s.",
     breakdowns: {
       age: [s("18–24", 2800, 31, 47, 22), s("25–31", 5000, 37, 45, 18), s("32–40", 2700, 45, 40, 15), s("41+", 1280, 52, 35, 13)],
       industry: [s("Tech", 3700, 36, 45, 19), s("Creative", 2500, 38, 42, 20), s("Finance/Biz", 2200, 43, 42, 15)],
@@ -124,7 +124,7 @@ export const MOCK_QUESTIONS: Question[] = [
     prompt: "Have you ever quietly eaten someone else's food from a shared fridge?",
     topic: "Ethics", mood: "quirk", calibrationEligible: true,
     options: opts("Yes", "No"), totalVotes: 14210, perspectiveCount: 1890, distribution: dist(58, 42),
-    plotTwist: "Plot Twist: People who say they'd 'never' are 1.9x more likely to have had their own food taken.",
+    plotTwist: "People who say they'd 'never' are 1.9x more likely to have had their own food taken.",
     breakdowns: {
       age: [s("18–24", 3900, 66, 34), s("25–31", 6100, 59, 41), s("32–40", 3000, 51, 49), s("41+", 1210, 44, 56)],
       industry: [s("Tech", 4500, 61, 39), s("Creative", 3000, 63, 37), s("Healthcare", 1600, 49, 51)],
@@ -136,7 +136,7 @@ export const MOCK_QUESTIONS: Question[] = [
     prompt: "Would you take a 20% pay cut for a 4-day workweek?",
     topic: "Work", mood: "quirk", calibrationEligible: false, trending: true,
     options: opts("Yes, instantly", "Maybe", "No"), totalVotes: 16340, perspectiveCount: 2310, distribution: dist(36, 31, 33),
-    plotTwist: "Plot Twist: People in their 20s are 2.8x more likely to keep the money than people over 40.",
+    plotTwist: "People in their 20s are 2.8x more likely to keep the money than people over 40.",
     breakdowns: {
       age: [s("18–24", 3900, 24, 30, 46), s("25–31", 6600, 33, 32, 35), s("32–40", 3900, 45, 31, 24), s("41+", 1940, 56, 28, 16)],
       industry: [s("Tech", 5300, 42, 30, 28), s("Creative", 3200, 44, 33, 23), s("Finance/Biz", 3100, 26, 30, 44), s("Healthcare", 2000, 39, 34, 27)],
@@ -148,7 +148,7 @@ export const MOCK_QUESTIONS: Question[] = [
     prompt: "Have you ever told a close friend your exact salary?",
     topic: "Money", mood: "benchmark", calibrationEligible: true,
     options: opts("Yes", "No"), totalVotes: 9450, perspectiveCount: 1020, distribution: dist(47, 53),
-    plotTwist: "Plot Twist: Tech workers share salaries twice as often as Finance workers.",
+    plotTwist: "Tech workers share salaries twice as often as Finance workers.",
     breakdowns: {
       age: [s("18–24", 2000, 55, 45), s("25–31", 4300, 50, 50), s("32–40", 2200, 40, 60), s("41+", 950, 33, 67)],
       industry: [s("Tech", 3100, 61, 39), s("Creative", 1900, 49, 51), s("Finance/Biz", 2300, 30, 70)],
@@ -160,7 +160,7 @@ export const MOCK_QUESTIONS: Question[] = [
     prompt: "Right now, how many unanswered personal texts are sitting on your phone?",
     topic: "Quirks", mood: "quirk", calibrationEligible: false,
     options: opts("0–2", "3–10", "11+"), totalVotes: 12890, perspectiveCount: 1370, distribution: dist(29, 45, 26),
-    plotTwist: "Plot Twist: People living alone have the most unread texts, not the busiest ones.",
+    plotTwist: "People living alone have the most unread texts, not the busiest ones.",
     breakdowns: {
       age: [s("18–24", 3300, 22, 46, 32), s("25–31", 5500, 27, 46, 27), s("32–40", 2900, 34, 44, 22), s("41+", 1190, 43, 41, 16)],
       industry: [s("Tech", 4200, 25, 46, 29), s("Creative", 2800, 24, 44, 32), s("Healthcare", 1500, 35, 45, 20)],

@@ -22,6 +22,7 @@ describe("seed data", () => {
     expect(Object.keys(q.distribution).sort()).toEqual(ids);
     expect(Math.abs(sum(q.distribution) - 100)).toBeLessThanOrEqual(1);
     expect(q.plotTwist.length).toBeGreaterThan(10);
+    expect(q.plotTwist, q.id).not.toMatch(/^\s*plot[\s-]*twist\s*[:\-–—]/i);
     if (q.calibrationEligible) expect(q.options).toHaveLength(2);
     for (const slices of Object.values(q.breakdowns)) {
       for (const sl of slices ?? []) {

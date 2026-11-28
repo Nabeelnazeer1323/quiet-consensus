@@ -1,4 +1,5 @@
 import { compactCount } from "@/domain/format";
+import { analysisFact } from "@/domain/reveal";
 import type { Question } from "@/types/domain";
 import { MorphingResultBars } from "./MorphingResultBars";
 
@@ -15,6 +16,7 @@ export function StreamCard({
   onOpenAnalysis?: () => void;
 }) {
   const revealed = votedOptionId !== undefined;
+  const fact = analysisFact(question.plotTwist);
   return (
     <article
       data-mood={question.mood}
@@ -29,8 +31,8 @@ export function StreamCard({
       <MorphingResultBars question={question} votedOptionId={votedOptionId} onVote={onVote} compact />
       {revealed && (
         <button onClick={onOpenAnalysis} aria-label="Open perspectives" className="mt-2.5 flex w-full flex-col gap-1 text-left">
-          <p className="truncate text-[13px] text-fg-secondary" title={question.plotTwist}>
-            {question.plotTwist}
+          <p className="truncate text-[13px] text-fg-secondary" title={fact}>
+            {fact}
           </p>
           <p className="font-data text-xs text-fg-muted">
             {compactCount(question.perspectiveCount)} perspectives • {compactCount(question.totalVotes)} votes
