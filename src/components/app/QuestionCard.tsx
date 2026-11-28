@@ -5,6 +5,7 @@ import { CalibrationPills } from "./CalibrationPills";
 import { MorphingResultBars } from "./MorphingResultBars";
 import type { CalibrationGuess } from "@/domain/calibration";
 import { PlotTwistBanner } from "./PlotTwistBanner";
+import { AnalysisPreviewButton } from "./AnalysisPreviewButton";
 
 /** Full-screen Focus card. Unanswered: prompt + buttons only (no counts, no hype). */
 export function QuestionCard({
@@ -53,7 +54,7 @@ export function QuestionCard({
           {revealed && (
             <motion.div key="reveal" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-3">
               <p className="font-headline text-xl text-fg" role="status">
-                {revealHeadline(question, votedOptionId!)}
+                {votedOptionId !== undefined && revealHeadline(question, votedOptionId)}
               </p>
               {perceptionGap && (
                 <p className="rounded-xl border border-anomaly/40 px-3.5 py-2.5 text-sm text-fg" data-testid="perception-gap">
@@ -72,16 +73,8 @@ export function QuestionCard({
         ) : (
           <MorphingResultBars question={question} votedOptionId={votedOptionId} onVote={onVote} />
         )}
-        {revealed && (
-          <button
-            onClick={onOpenAnalysis}
-            className="group flex flex-col items-center gap-1.5 pt-1"
-            aria-label="Explore Perspectives & X-Ray"
-          >
-            <span className="h-1 w-10 rounded-full bg-line transition-colors group-hover:bg-line-active" aria-hidden />
-            <span className="text-sm text-fg-secondary">Explore Perspectives &amp; X-Ray</span>
-            <span className="font-data text-xs text-fg-muted">{question.totalVotes.toLocaleString("en-US")} votes</span>
-          </button>
+        {revealed && votedOptionId !== undefined && (
+          <AnalysisPreviewButton question={question} optionId={votedOptionId} onOpen={onOpenAnalysis} />
         )}
       </div>
     </article>

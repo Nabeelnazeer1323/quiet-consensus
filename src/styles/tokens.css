@@ -25,6 +25,7 @@
   --font-body: "Geist", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --frame-shadow: 0 30px 80px -30px oklch(0 0 0 / 0.6);
+  --analysis-shadow: 0 3px 10px -2px oklch(0 0 0 / 0.35);
   color-scheme: dark;
 }
 
@@ -50,6 +51,7 @@
   --font-body: "Source Serif 4", Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --frame-shadow: 0 30px 80px -40px oklch(0.3 0.03 60 / 0.35);
+  --analysis-shadow: 0 3px 10px -2px oklch(0.3 0.03 60 / 0.15);
   color-scheme: light;
 }
 
@@ -75,6 +77,7 @@
   --font-body: "Figtree", system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, monospace;
   --frame-shadow: 0 30px 80px -30px oklch(0.1 0.02 40 / 0.6);
+  --analysis-shadow: 0 3px 10px -2px oklch(0.1 0.02 40 / 0.4);
   color-scheme: dark;
 }
 

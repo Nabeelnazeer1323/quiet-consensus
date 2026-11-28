@@ -100,6 +100,7 @@
   --font-headline: var(--font-display);
   --font-sans: var(--font-body);
   --font-data: var(--font-mono);
+  --shadow-analysis: var(--analysis-shadow);
 }
 
 :root {

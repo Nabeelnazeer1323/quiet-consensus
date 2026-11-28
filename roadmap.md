@@ -14,6 +14,9 @@ Source: uploaded spec + Batch 1 plan. One phase at a time; each phase must pass 
 - [x] 9. Builder card, end-of-batch workshop, Question Studio
 - [x] 10. PWA manifest/offline, accessibility, release pass
 
+## Current refinement
+- [x] Focus analysis tap target: subtle rounded shadow, highest-resonance same-answer preview, Perspectives/X-Ray label and vote count; all 87 tests pass and phone/desktop tap-to-open checks pass.
+
 ## Smoke path (manual, every phase)
 Open app → no login wall → Focus/Stream toggle → profile opens with handle → switch all 3 themes.
 Later phases add: vote (blind before, revealed after) → reload keeps vote → switch view keeps vote → drawer → Rule-of-10 locks → login with passphrase.
