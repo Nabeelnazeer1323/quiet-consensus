@@ -15,6 +15,7 @@ Source: uploaded spec + Batch 1 plan. One phase at a time; each phase must pass 
 - [x] 10. PWA manifest/offline, accessibility, release pass
 
 ## Current refinement
+- [x] Floating Stream topic dock: 44px touch targets, 12px bottom gap plus safe area, scroll-down hide / scroll-up return, boundary recovery; 149 regression tests and mobile/desktop browser checks pass.
 - [x] Installed-app icon declarations repaired: canonical PNG references, separate standard/maskable entries and rendered head links verified; icon URLs return 200 image/png with correct dimensions; 121 tests pass. Launcher appearance still requires publishing and a Firefox device check.
 - [x] Stream headings: horizontal swipe moves one filter left/right, vertical scrolling is untouched, active pill stays visible; 114 regression checks and phone-sized touch tests pass, including update-worker registration/resume checks.
 - [x] Prompt-only, dismissible update pill; visible-resume checks throttled to three minutes; quiet installation row with inline mobile guides and standalone/unsupported-browser hiding.

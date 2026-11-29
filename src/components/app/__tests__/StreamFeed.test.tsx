@@ -58,6 +58,44 @@ describe("Stream view", () => {
     const money = MOCK_QUESTIONS.filter((q) => q.topic === "Money").length;
     expect(within(screen.getByTestId("stream-feed")).getAllByRole("article")).toHaveLength(money);
   });
+
+  it("hides the dock on downward reading, restores it upwards and keeps filter taps working", async () => {
+    await openStream();
+    const scroller = screen.getByTestId("stream-scroll");
+    Object.defineProperties(scroller, {
+      clientHeight: { configurable: true, value: 600 },
+      scrollHeight: { configurable: true, value: 2000 },
+    });
+    fireEvent.scroll(scroller, { target: { scrollTop: 100 } });
+    expect(screen.queryByRole("toolbar", { name: "Filters" })).not.toBeInTheDocument();
+    fireEvent.scroll(scroller, { target: { scrollTop: 95 } });
+    expect(screen.queryByRole("toolbar", { name: "Filters" })).not.toBeInTheDocument();
+    fireEvent.scroll(scroller, { target: { scrollTop: 92 } });
+    expect(screen.getByRole("toolbar", { name: "Filters" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "#Money" }));
+    expectSelectedFilter("#Money");
+    expect(within(screen.getByTestId("stream-feed")).getAllByRole("article")).toHaveLength(
+      MOCK_QUESTIONS.filter((q) => q.topic === "Money").length,
+    );
+  });
+
+  it("restores the dock at the end and beginning of the feed", async () => {
+    await openStream();
+    const scroller = screen.getByTestId("stream-scroll");
+    Object.defineProperties(scroller, {
+      clientHeight: { configurable: true, value: 600 },
+      scrollHeight: { configurable: true, value: 2000 },
+    });
+    fireEvent.scroll(scroller, { target: { scrollTop: 100 } });
+    expect(screen.queryByRole("toolbar", { name: "Filters" })).not.toBeInTheDocument();
+    fireEvent.scroll(scroller, { target: { scrollTop: 1400 } });
+    expect(screen.getByRole("toolbar", { name: "Filters" })).toBeInTheDocument();
+    fireEvent.scroll(scroller, { target: { scrollTop: 900 } });
+    fireEvent.scroll(scroller, { target: { scrollTop: 950 } });
+    expect(screen.queryByRole("toolbar", { name: "Filters" })).not.toBeInTheDocument();
+    fireEvent.scroll(scroller, { target: { scrollTop: 0 } });
+    expect(screen.getByRole("toolbar", { name: "Filters" })).toBeInTheDocument();
+  });
 });
 
 describe("Tab swipe navigation", () => {
