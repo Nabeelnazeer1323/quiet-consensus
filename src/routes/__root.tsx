@@ -12,7 +12,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { registerServiceWorker } from "../platform/pwa";
+import { pwaService } from "../services/pwaService";
+import { Toaster } from "@/components/ui/sonner";
 import { THEME_BOOT_SCRIPT } from "../hooks/useTheme";
 
 function NotFoundComponent() {
@@ -133,12 +134,13 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  useEffect(() => registerServiceWorker(), []);
+  useEffect(() => pwaService.initialize(), []);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <Toaster position="bottom-center" />
     </QueryClientProvider>
   );
 }

@@ -13,3 +13,8 @@ export async function downloadNodeAsPng(node: HTMLElement, filename: string): Pr
 export function hardReload(): void {
   window.location.replace("/");
 }
+
+/** Keep the current app URL when accepting a published update. */
+export function reloadCurrentApp(): void {
+  window.location.reload();
+}

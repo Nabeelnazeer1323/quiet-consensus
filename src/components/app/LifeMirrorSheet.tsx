@@ -23,6 +23,7 @@ import { clearAllAppData } from "@/platform/storage";
 import { calibrationService } from "@/services/calibrationService";
 import { AGE_BRACKETS, FIELDS, type Question } from "@/types/domain";
 import { RecoveryCard } from "./RecoveryCardModal";
+import { PwaInstallButton } from "./PwaControls";
 
 export function LifeMirrorSheet({
   open,
@@ -177,6 +178,10 @@ export function LifeMirrorSheet({
               <button onClick={onOpenStudio} className="min-h-11 w-full rounded-xl border border-line text-sm text-fg-secondary hover:bg-tint">
                 Suggest a question for Batch #2
               </button>
+            </Section>
+
+            <Section title="Mirror on your device">
+              <PwaInstallButton />
             </Section>
 
             <Section title="Theme">

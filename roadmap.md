@@ -15,6 +15,8 @@ Source: uploaded spec + Batch 1 plan. One phase at a time; each phase must pass 
 - [x] 10. PWA manifest/offline, accessibility, release pass
 
 ## Current refinement
+- [x] Safe PWA refresh notices and browser-specific installation controls; regression suite and phone/desktop guide + saved-vote checks pass. Update lifecycle tested with simulated releases; actual Firefox install/update still needs a published-device check.
+- [ ] Firefox stale-cache cleanup release — waiting for permission to temporarily pause offline use for one published release.
 - [x] Focus analysis tap target: subtle rounded shadow, highest-resonance same-answer preview, Perspectives/X-Ray label and vote count; all 87 tests pass and phone/desktop tap-to-open checks pass.
 
 ## Smoke path (manual, every phase)

@@ -18,6 +18,7 @@ import { consumeRestoreFragment } from "@/platform/restoreLink";
 import { AnalysisDrawer } from "./AnalysisDrawer";
 import { QuestionStudioModal } from "./QuestionStudioModal";
 import type { StreamFilter } from "@/domain/streamFilters";
+import { PwaUpdateNotice } from "./PwaControls";
 
 export function AppShell() {
   return (
@@ -37,7 +38,7 @@ function ShellBody() {
   const { theme, setTheme } = useTheme();
   const { data: questions } = useSuspenseQuery(questionsQuery);
   const { profile } = useAnonymousIdentity();
-  const { ready: votesReady, votes } = useVotes();
+  const { ready: votesReady, votes, saving } = useVotes();
   const [analysisId, setAnalysisId] = useState<string | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
@@ -67,15 +68,16 @@ function ShellBody() {
 
   return (
     <>
+      <PwaUpdateNotice blocked={!ready || saving || profileOpen || loginOpen || studioOpen || analysisId !== null} />
       <AppFrame>
         <AppHeader view={view} onViewChange={setView} onOpenProfile={() => setProfileOpen(true)} />
         <OfflineBanner />
         <main className="relative min-h-0 flex-1" data-testid={`view-${view}`}>
           {/* Both views stay mounted so switching keeps scroll position and the Focus deck. */}
-          {ready && profile && (
+          {ready && profile && baseline && (
             <div key={profile.id} className="h-full">
               <div className={view === "focus" ? "h-full" : "hidden"}>
-                <FocusFeed questions={questions} baselineStatus={baseline!.status} onOpenAnalysis={setAnalysisId}
+                <FocusFeed questions={questions} baselineStatus={baseline.status} onOpenAnalysis={setAnalysisId}
                   onSuggest={() => setStudioOpen(true)}
                   onBrowseTrending={() => {
                     setStreamFilter("trending");

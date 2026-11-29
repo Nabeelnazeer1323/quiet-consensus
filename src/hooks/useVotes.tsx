@@ -6,6 +6,7 @@ import { useAnonymousIdentity } from "./useAnonymousIdentity";
 interface VotesState {
   votes: VoteMap;
   ready: boolean;
+  saving: boolean;
   vote(questionId: string, optionId: string): Promise<void>;
 }
 
@@ -17,6 +18,7 @@ export function VotesProvider({ children }: { children: ReactNode }) {
   const pid = profile?.id ?? null;
   const [state, setState] = useState<{ pid: string | null; votes: VoteMap }>({ pid: null, votes: {} });
   const pending = useRef(new Set<string>());
+  const [savingCount, setSavingCount] = useState(0);
 
   useEffect(() => {
     if (!pid) return;
@@ -31,20 +33,22 @@ export function VotesProvider({ children }: { children: ReactNode }) {
     async (questionId: string, optionId: string) => {
       if (!pid || state.votes[questionId] || pending.current.has(questionId)) return;
       pending.current.add(questionId);
+      setSavingCount((count) => count + 1);
       haptics.tap();
       try {
         const v = await voteService.castVote(pid, questionId, optionId);
         setState((s) => (s.pid === pid ? { pid, votes: { ...s.votes, [questionId]: v } } : s));
       } finally {
         pending.current.delete(questionId);
+        setSavingCount((count) => count - 1);
       }
     },
     [pid, state.votes],
   );
 
   const value = useMemo(
-    () => ({ votes: state.pid === pid ? state.votes : {}, ready: !!pid && state.pid === pid, vote }),
-    [state, pid, vote],
+    () => ({ votes: state.pid === pid ? state.votes : {}, ready: !!pid && state.pid === pid, saving: savingCount > 0, vote }),
+    [state, pid, vote, savingCount],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
