@@ -14,6 +14,15 @@ async function openStream() {
   return screen.findByTestId("stream-feed");
 }
 
+function swipe(feed: HTMLElement, fromX: number, toX: number, verticalTravel = 0) {
+  fireEvent.touchStart(feed, { touches: [{ clientX: fromX, clientY: 300 }] });
+  fireEvent.touchEnd(feed, { changedTouches: [{ clientX: toX, clientY: 300 + verticalTravel }] });
+}
+
+function expectSelectedFilter(label: string) {
+  expect(screen.getByRole("button", { name: label })).toHaveAttribute("aria-pressed", "true");
+}
+
 describe("Stream view", () => {
   it("unanswered cards are blind: no tallies, comment counts or plot twist", async () => {
     const feed = await openStream();
@@ -53,6 +62,37 @@ describe("Stream view", () => {
     fireEvent.click(screen.getByRole("button", { name: "#Money" }));
     const money = MOCK_QUESTIONS.filter((q) => q.topic === "Money").length;
     expect(within(screen.getByTestId("stream-feed")).getAllByRole("article")).toHaveLength(money);
+  });
+});
+
+describe("Stream swipe navigation", () => {
+  it("swipes left to the next heading and right to the previous one", async () => {
+    const feed = await openStream();
+    expectSelectedFilter("All");
+    swipe(feed, 240, 120);
+    expectSelectedFilter("Trending");
+    swipe(feed, 120, 240);
+    expectSelectedFilter("All");
+    swipe(feed, 240, 120);
+    swipe(feed, 240, 120);
+    expectSelectedFilter("Answered");
+  });
+
+  it("ignores vertical scrolling and short horizontal gestures", async () => {
+    const feed = await openStream();
+    swipe(feed, 240, 120, 100);
+    expectSelectedFilter("All");
+    swipe(feed, 240, 200);
+    expectSelectedFilter("All");
+  });
+
+  it("stops at the first and last headings instead of wrapping", async () => {
+    const feed = await openStream();
+    swipe(feed, 120, 240);
+    expectSelectedFilter("All");
+    fireEvent.click(screen.getByRole("button", { name: "#Life" }));
+    swipe(feed, 240, 120);
+    expectSelectedFilter("#Life");
   });
 });
 

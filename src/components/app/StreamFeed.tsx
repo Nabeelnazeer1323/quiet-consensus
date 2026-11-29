@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { applyStreamFilter, STREAM_FILTERS, type StreamFilter } from "@/domain/streamFilters";
+import { useEffect, useMemo, useRef, type TouchEvent } from "react";
+import { applyStreamFilter, STREAM_FILTERS, streamFilterAfterSwipe, type StreamFilter } from "@/domain/streamFilters";
 import { useVotes } from "@/hooks/useVotes";
 import { cn } from "@/lib/utils";
 import type { Question } from "@/types/domain";
@@ -19,13 +19,41 @@ export function StreamFeed({
   const { votes, vote } = useVotes();
   const answered = useMemo(() => new Set(Object.keys(votes)), [votes]);
   const list = applyStreamFilter(questions, filter, answered);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const filterButtons = useRef<Partial<Record<StreamFilter, HTMLButtonElement>>>({});
+
+  // Keep swiped-to headings visible without moving the page vertically.
+  useEffect(() => {
+    filterButtons.current[filter]?.scrollIntoView?.({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, [filter]);
+
+  const beginSwipe = (event: TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches.length === 1 ? event.touches[0] : undefined;
+    touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+  };
+
+  const endSwipe = (event: TouchEvent<HTMLDivElement>) => {
+    const start = touchStart.current;
+    const touch = event.changedTouches[0];
+    touchStart.current = null;
+    if (!start || !touch) return;
+    const next = streamFilterAfterSwipe(filter, touch.clientX - start.x, touch.clientY - start.y);
+    if (next !== filter) onFilterChange(next);
+  };
 
   return (
-    <div className="flex h-full flex-col" data-testid="stream-feed">
+    <div
+      className="flex h-full flex-col"
+      data-testid="stream-feed"
+      onTouchStart={beginSwipe}
+      onTouchEnd={endSwipe}
+      onTouchCancel={() => { touchStart.current = null; }}
+    >
       <div role="toolbar" aria-label="Filters" className="flex gap-2 overflow-x-auto border-b border-line/60 px-4 py-2.5 scrollbar-none">
         {STREAM_FILTERS.map((f) => (
           <button
             key={f.id}
+            ref={(button) => { if (button) filterButtons.current[f.id] = button; }}
             aria-pressed={filter === f.id}
             onClick={() => onFilterChange(f.id)}
             className={cn(

@@ -15,6 +15,7 @@ Source: uploaded spec + Batch 1 plan. One phase at a time; each phase must pass 
 - [x] 10. PWA manifest/offline, accessibility, release pass
 
 ## Current refinement
+- [x] Stream headings: horizontal swipe moves one filter left/right, vertical scrolling is untouched, active pill stays visible; 114 regression checks and phone-sized touch tests pass, including update-worker registration/resume checks.
 - [x] Prompt-only, dismissible update pill; visible-resume checks throttled to three minutes; quiet installation row with inline mobile guides and standalone/unsupported-browser hiding.
 - [x] Single push-only service worker rescues stale installs (wipes all caches, reloads once); notifications row with test notification. Real device push/rescue check needs publishing.
 - [x] (superseded) Approved same-path cache cleanup with offline caching paused, install metadata retained, unrelated caches preserved, and no automatic navigation of active clients; regression suite and browser controls/saved-vote checks pass. Actual cleanup on an installed Firefox device requires publishing this release and a device check.

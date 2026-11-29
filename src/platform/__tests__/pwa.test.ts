@@ -1,5 +1,32 @@
-import { describe, expect, it } from "vitest";
-import { isSwBlockedHost } from "@/platform/pwa";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { isSwBlockedHost, registerServiceWorker } from "@/platform/pwa";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+describe("published-app updates", () => {
+  it("registers without an HTTP cache and checks on resume at most every three minutes", async () => {
+    vi.stubEnv("PROD", true);
+    const update = vi.fn(async () => {});
+    const register = vi.fn(async () => ({ update }));
+    Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { register } });
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+    const now = vi.spyOn(Date, "now").mockReturnValue(0);
+
+    registerServiceWorker();
+    await Promise.resolve();
+    expect(register).toHaveBeenCalledWith("/sw.js", { scope: "/", updateViaCache: "none" });
+    expect(update).toHaveBeenCalledTimes(1);
+
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(update).toHaveBeenCalledTimes(1);
+    now.mockReturnValue(180_000);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(update).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe("offline worker host guard", () => {
   it("never runs in Lovable previews", () => {
