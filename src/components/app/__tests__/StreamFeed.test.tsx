@@ -14,11 +14,6 @@ async function openStream() {
   return screen.findByTestId("stream-feed");
 }
 
-function swipe(feed: HTMLElement, fromX: number, toX: number, verticalTravel = 0) {
-  fireEvent.touchStart(feed, { touches: [{ clientX: fromX, clientY: 300 }] });
-  fireEvent.touchEnd(feed, { changedTouches: [{ clientX: toX, clientY: 300 + verticalTravel }] });
-}
-
 function expectSelectedFilter(label: string) {
   expect(screen.getByRole("button", { name: label })).toHaveAttribute("aria-pressed", "true");
 }
@@ -65,34 +60,70 @@ describe("Stream view", () => {
   });
 });
 
-describe("Stream swipe navigation", () => {
-  it("swipes left to the next heading and right to the previous one", async () => {
-    const feed = await openStream();
-    expectSelectedFilter("All");
-    swipe(feed, 240, 120);
-    expectSelectedFilter("Trending");
-    swipe(feed, 120, 240);
-    expectSelectedFilter("All");
-    swipe(feed, 240, 120);
-    swipe(feed, 240, 120);
-    expectSelectedFilter("Answered");
+describe("Tab swipe navigation", () => {
+  function selectedTab() {
+    return screen.getAllByRole("tab", { hidden: true }).find((t) => t.getAttribute("aria-selected") === "true")?.textContent;
+  }
+  function swipeOn(el: Element, fromX: number, toX: number, dy = 0) {
+    const at = (x: number, y: number) => [{ clientX: x, clientY: y }];
+    fireEvent.touchStart(el, { touches: at(fromX, 300), changedTouches: at(fromX, 300), targetTouches: at(fromX, 300) });
+    const mid = at((fromX + toX) / 2, 300 + dy / 2);
+    fireEvent.touchMove(el, { touches: mid, changedTouches: mid, targetTouches: mid });
+    const end = at(toX, 300 + dy);
+    fireEvent.touchMove(el, { touches: end, changedTouches: end, targetTouches: end });
+    fireEvent.touchEnd(el, { changedTouches: [{ clientX: toX, clientY: 300 + dy }] });
+  }
+
+  it("swipes Focus → Stream → Mirror and back, stopping at the ends", async () => {
+    renderApp();
+    await screen.findByTestId("card-q-imposter");
+    const pager = screen.getByTestId("tab-pager");
+    swipeOn(pager, 700, 200);
+    expect(selectedTab()).toBe("Stream");
+    swipeOn(pager, 700, 200);
+    expect(selectedTab()).toBe("Mirror");
+    swipeOn(pager, 700, 200);
+    expect(selectedTab()).toBe("Mirror");
+    swipeOn(pager, 200, 700);
+    swipeOn(pager, 200, 700);
+    expect(selectedTab()).toBe("Focus");
   });
 
-  it("ignores vertical scrolling and short horizontal gestures", async () => {
-    const feed = await openStream();
-    swipe(feed, 240, 120, 100);
-    expectSelectedFilter("All");
-    swipe(feed, 240, 200);
+  it("ignores vertical scrolls, edge starts and swipes on the heading bar", async () => {
+    renderApp();
+    await screen.findByTestId("card-q-imposter");
+    const pager = screen.getByTestId("tab-pager");
+    swipeOn(pager, 600, 450, 300);
+    expect(selectedTab()).toBe("Focus");
+    swipeOn(pager, 1015, 400);
+    expect(selectedTab()).toBe("Focus");
+    fireEvent.click(screen.getByRole("tab", { name: "Stream" }));
+    swipeOn(screen.getByRole("toolbar", { name: "Filters" }), 700, 200);
+    expect(selectedTab()).toBe("Stream");
     expectSelectedFilter("All");
   });
 
-  it("stops at the first and last headings instead of wrapping", async () => {
-    const feed = await openStream();
-    swipe(feed, 120, 240);
-    expectSelectedFilter("All");
-    fireEvent.click(screen.getByRole("button", { name: "#Life" }));
-    swipe(feed, 240, 120);
-    expectSelectedFilter("#Life");
+  it("is locked while the settings sheet is open", async () => {
+    renderApp();
+    await screen.findByTestId("card-q-imposter");
+    fireEvent.click(screen.getByLabelText("Open settings"));
+    await screen.findByTestId("life-mirror");
+    swipeOn(screen.getByTestId("tab-pager"), 700, 200);
+    expect(selectedTab()).toBe("Focus");
+  });
+
+  it("keeps Focus state after a round trip to Mirror", async () => {
+    renderApp();
+    const card = await screen.findByTestId("card-q-imposter");
+    await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Yes" })));
+    const pager = screen.getByTestId("tab-pager");
+    swipeOn(pager, 700, 200);
+    swipeOn(pager, 700, 200);
+    swipeOn(pager, 200, 700);
+    swipeOn(pager, 200, 700);
+    expect(selectedTab()).toBe("Focus");
+    expect(screen.getByTestId("card-q-imposter")).toBe(card);
+    expect(card.dataset["state"]).toBe("revealed");
   });
 });
 

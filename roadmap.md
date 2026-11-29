@@ -31,3 +31,6 @@ Phase 7 note: drawer opens only for answered questions (Focus pull-bar, Stream m
 Phase 8 note: QR verified by decoding the downloaded PNG (restore URL). "Question Studio" entry in the sheet comes with step 9. Clear All Local Data reloads the app on purpose.
 Phase 9 note: Builder card is moved to position #5 of the Focus deck (or last if fewer remain). Studio submissions are saved per persona and never enter the curated feed; also reachable from the profile sheet.
 Phase 10 note: offline caching is temporarily paused for the approved cleanup release; the published /sw.js clears the old app-shell caches and unregisters. Manifest/icons remain installable. Keep this cleanup worker deployed for one release cycle before restoring guarded offline support. Real-device install/update not yet checked.
+
+## Three-tab shell
+- [x] Focus | Stream | Mirror tabs with swipe navigation; Stream headings moved to the bottom; Life Mirror split into Mirror tab + Settings sheet.

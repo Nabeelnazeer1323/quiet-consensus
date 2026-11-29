@@ -15,7 +15,7 @@ describe("App shell", () => {
 
   it("applies and persists a chosen theme", async () => {
     renderApp();
-    fireEvent.click(await screen.findByLabelText(/Life Mirror/));
+    fireEvent.click(await screen.findByLabelText("Open settings"));
     fireEvent.click(await screen.findByRole("button", { name: "Editorial Paper" }));
     expect(document.documentElement.dataset["theme"]).toBe("editorial-paper");
     expect(readJSON("pref.theme", "")).toBe("editorial-paper");
@@ -23,7 +23,7 @@ describe("App shell", () => {
 
   it("silently creates an anonymous handle with no login wall", async () => {
     renderApp();
-    fireEvent.click(await screen.findByLabelText(/Life Mirror/));
+    fireEvent.click(await screen.findByLabelText("Open settings"));
     expect((await screen.findAllByText(/^[a-z]+-[a-z]+-\d{2}$/))[0]).toBeInTheDocument();
     expect(screen.queryByText(/email address|password|sign up/i)).toBeNull();
   });

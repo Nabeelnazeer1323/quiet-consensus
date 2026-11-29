@@ -26,13 +26,3 @@ export function applyStreamFilter(questions: Question[], filter: StreamFilter, a
       return questions.filter((q) => q.topic === filter);
   }
 }
-
-/** Horizontal swipes move one heading; vertical or short gestures leave the filter unchanged. */
-export function streamFilterAfterSwipe(current: StreamFilter, deltaX: number, deltaY: number): StreamFilter {
-  const distance = Math.abs(deltaX);
-  if (distance <= 50 || distance <= Math.abs(deltaY) * 1.5) return current;
-  const index = STREAM_FILTERS.findIndex((filter) => filter.id === current);
-  if (index < 0) return current;
-  const nextIndex = Math.max(0, Math.min(STREAM_FILTERS.length - 1, index + (deltaX > 0 ? -1 : 1)));
-  return STREAM_FILTERS[nextIndex]?.id ?? current;
-}

@@ -10,17 +10,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
-import { radarAccuracy, type CalibrationState } from "@/domain/calibration";
-import { findOutliers, outlierCopy } from "@/domain/lifeMirror";
 import { useAnonymousIdentity } from "@/hooks/useAnonymousIdentity";
 import { THEMES, type ThemeId } from "@/hooks/useTheme";
-import { useVotes } from "@/hooks/useVotes";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/platform/clipboard";
 import { downloadNodeAsPng, hardReload } from "@/platform/download";
 import { currentOrigin } from "@/platform/restoreLink";
 import { clearAllAppData } from "@/platform/storage";
-import { calibrationService } from "@/services/calibrationService";
 import { AGE_BRACKETS, FIELDS, type Question } from "@/types/domain";
 import { RecoveryCard } from "./RecoveryCardModal";
 import { PwaInstallButton } from "./PwaControls";
@@ -31,7 +27,6 @@ export function LifeMirrorSheet({
   onOpenChange,
   theme,
   onThemeChange,
-  questions,
   onOpenLogin,
   onOpenStudio,
 }: {
@@ -44,24 +39,18 @@ export function LifeMirrorSheet({
   onOpenStudio: () => void;
 }) {
   const { profile, passphrase, startFresh, updateDemographics } = useAnonymousIdentity();
-  const { votes } = useVotes();
   const [revealed, setRevealed] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const [calib, setCalib] = useState<CalibrationState | null>(null);
   const [confirm, setConfirm] = useState<"fresh" | "clear" | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (open && profile) void calibrationService.load(profile.id).then(setCalib);
     if (!open) {
       setRevealed(false);
       setNote(null);
     }
-  }, [open, profile]);
+  }, [open]);
 
-  const answered = Object.keys(votes).length;
-  const outliers = findOutliers(questions, votes);
-  const radar = calib ? radarAccuracy(calib.results) : { checks: 0, accurate: 0 };
   const flash = (t: string) => {
     setNote(t);
     setTimeout(() => setNote(null), 2500);
@@ -75,6 +64,7 @@ export function LifeMirrorSheet({
             {/* Identity header */}
             <header className="flex items-start justify-between gap-3 pt-3 pb-5">
               <div>
+                <p className="mb-1 text-xs uppercase tracking-wider text-fg-muted">Settings</p>
                 <DrawerTitle className="font-data text-base font-normal text-fg">{profile?.handle ?? "…"}</DrawerTitle>
                 <DrawerDescription asChild>
                   <span className="mt-1.5 inline-flex rounded-full border border-line px-2.5 py-0.5 text-xs text-fg-muted">
@@ -86,31 +76,6 @@ export function LifeMirrorSheet({
                 Switch / Log In
               </button>
             </header>
-
-            {/* Life Mirror summary */}
-            <Section title="Your Life Mirror">
-              <p className="text-sm text-fg-secondary">
-                <span className="font-data text-2xl text-fg">{answered}</span> {answered === 1 ? "question" : "questions"} answered
-              </p>
-              {outliers.length > 0 && (
-                <div className="mt-4" data-testid="outliers">
-                  <p className="mb-2 text-xs uppercase tracking-wider text-fg-muted">Your Outliers</p>
-                  <ul className="flex flex-col gap-2">
-                    {outliers.map((o) => (
-                      <li key={o.question.id} className="rounded-xl border border-line bg-surface px-3 py-2.5 text-sm">
-                        <span className="text-fg-muted">{outlierCopy(o)} </span>
-                        <span className="text-fg">“{o.question.prompt}”</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {radar.checks > 0 && (
-                <p className="mt-4 rounded-xl border border-line bg-tint px-3 py-2.5 text-sm text-fg-secondary" data-testid="social-radar">
-                  Social Radar: you read the crowd right on {radar.accurate} of {radar.checks} check{radar.checks === 1 ? "" : "s"}.
-                </p>
-              )}
-            </Section>
 
             {/* Passphrase & recovery */}
             {profile && passphrase && (

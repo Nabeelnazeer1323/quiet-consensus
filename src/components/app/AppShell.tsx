@@ -1,9 +1,9 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
 import { OfflineBanner } from "./OfflineBanner";
 import { calibrationService, type BaselinePromptStatus } from "@/services/calibrationService";
-import type { ViewMode } from "@/types/domain";
+import { VIEW_ORDER, type ViewMode } from "@/types/domain";
 import { IdentityProvider, useAnonymousIdentity } from "@/hooks/useAnonymousIdentity";
 import { useTheme } from "@/hooks/useTheme";
 import { VotesProvider, useVotes } from "@/hooks/useVotes";
@@ -16,6 +16,8 @@ import { LifeMirrorSheet } from "./LifeMirrorSheet";
 import { LoginModal } from "./LoginModal";
 import { consumeRestoreFragment } from "@/platform/restoreLink";
 import { AnalysisDrawer } from "./AnalysisDrawer";
+import { TabPager } from "./TabPager";
+import { LifeMirrorPanel } from "./LifeMirrorPanel";
 import { QuestionStudioModal } from "./QuestionStudioModal";
 import type { StreamFilter } from "@/domain/streamFilters";
 
@@ -42,6 +44,8 @@ function ShellBody() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
   const [streamFilter, setStreamFilter] = useState<StreamFilter>("all");
+  const [pager, setPager] = useState<{ progress: number; dragging: boolean }>({ progress: 0, dragging: false });
+  const onProgress = useCallback((progress: number, dragging: boolean) => setPager({ progress, dragging }), []);
   const [restorePrefill, setRestorePrefill] = useState<string | undefined>(undefined);
 
   // #restore=<passphrase> deep link (Recovery Card QR): prefill login, scrub the URL at once.
@@ -68,28 +72,40 @@ function ShellBody() {
   return (
     <>
       <AppFrame>
-        <AppHeader view={view} onViewChange={setView} onOpenProfile={() => setProfileOpen(true)} />
+        <AppHeader view={view} onViewChange={setView} onOpenProfile={() => setProfileOpen(true)} progress={pager.progress} dragging={pager.dragging} />
         <OfflineBanner />
         <main className="relative min-h-0 flex-1" data-testid={`view-${view}`}>
-          {/* Both views stay mounted so switching keeps scroll position and the Focus deck. */}
+          {/* All three panes stay mounted so switching keeps scroll position and the Focus deck. */}
           {ready && profile && baseline && (
             <div key={profile.id} className="h-full">
-              <div className={view === "focus" ? "h-full" : "hidden"}>
-                <FocusFeed questions={questions} baselineStatus={baseline.status} onOpenAnalysis={setAnalysisId}
-                  onSuggest={() => setStudioOpen(true)}
-                  onBrowseTrending={() => {
-                    setStreamFilter("trending");
-                    setView("stream");
-                  }}
-                />
-              </div>
-              <div className={view === "stream" ? "h-full" : "hidden"}>
-                <StreamFeed questions={questions} onOpenAnalysis={setAnalysisId} filter={streamFilter} onFilterChange={setStreamFilter} />
-              </div>
+              <TabPager
+                index={VIEW_ORDER.indexOf(view)}
+                onIndexChange={(i) => setView(VIEW_ORDER[i] ?? "focus")}
+                onProgress={onProgress}
+                locked={analysisId !== null || profileOpen || loginOpen || studioOpen}
+                panes={[
+                  {
+                    id: "focus",
+                    node: (
+                      <FocusFeed questions={questions} baselineStatus={baseline.status} onOpenAnalysis={setAnalysisId}
+                        onSuggest={() => setStudioOpen(true)}
+                        onBrowseTrending={() => {
+                          setStreamFilter("trending");
+                          setView("stream");
+                        }}
+                      />
+                    ),
+                  },
+                  {
+                    id: "stream",
+                    node: <StreamFeed questions={questions} onOpenAnalysis={setAnalysisId} filter={streamFilter} onFilterChange={setStreamFilter} />,
+                  },
+                  { id: "mirror", node: <LifeMirrorPanel questions={questions} /> },
+                ]}
+              />
             </div>
           )}
         </main>
-        <div className="pb-safe" />
       </AppFrame>
       <AnalysisDrawer
         question={questions.find((q) => q.id === analysisId) ?? null}

@@ -43,3 +43,5 @@ use the editor.
 - Notification APIs live in src/platform/notifications.ts behind notificationService; permission is requested only from a button tap.
 - Focus analysis previews load through commentService and select via the pure topPerspective helper so vote-camp ranking stays testable without exposing seed data to screens.
 - PWA install controls use pwaService and platform adapters; installation is user-initiated with inline mobile guides.
+- Top-level tabs (Focus | Stream | Mirror) live in one `TabPager` with all panes mounted; gesture arbitration is the pure `src/domain/tabSwipe.ts` (12px deadzone, 1.3 axis ratio, 30%/flick, 24px edge guard). Nested horizontal scrollers opt out with `data-swipe-ignore="true"`, and nothing inside a pane may call `scrollIntoView` horizontally (it scrolls the pager) — keeps tab swipes from fighting vertical scroll and sheets.
+- Mirror tab shows the Life Mirror analysis (`LifeMirrorPanel`); the profile button's sheet is Settings only.

@@ -1,4 +1,5 @@
-export type ViewMode = "focus" | "stream";
+export type ViewMode = "focus" | "stream" | "mirror";
+export const VIEW_ORDER: ViewMode[] = ["focus", "stream", "mirror"];
 export type Mood = "quirk" | "benchmark" | "builder";
 export type Topic = "Work" | "Money" | "Relationships" | "Quirks" | "Ethics" | "Life";
 export type DemographicDimension = "age" | "industry" | "city" | "living";

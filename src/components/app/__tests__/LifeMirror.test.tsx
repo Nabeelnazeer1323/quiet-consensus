@@ -10,7 +10,7 @@ beforeEach(() => {
 });
 
 async function openSheet() {
-  fireEvent.click(await screen.findByLabelText(/Life Mirror/));
+  fireEvent.click(await screen.findByLabelText("Open settings"));
   return screen.findByTestId("life-mirror");
 }
 
@@ -76,8 +76,11 @@ describe("Life Mirror sheet", () => {
     renderApp();
     const card = await screen.findByTestId("card-q-imposter");
     await act(async () => fireEvent.click(within(card).getByRole("button", { name: "No" })));
+    fireEvent.click(screen.getByRole("tab", { name: "Mirror" }));
+    const panel = await screen.findByTestId("mirror-panel");
+    expect(panel).toHaveTextContent("1 question answered");
     const sheet = await openSheet();
-    expect(sheet).toHaveTextContent("1 question answered");
-    expect(within(sheet).getByTestId("outliers")).toHaveTextContent("You disagreed with 71% of your peers on");
+    expect(within(sheet).queryByText("Your Life Mirror")).toBeNull();
+    expect(within(panel).getByTestId("outliers")).toHaveTextContent("You disagreed with 71% of your peers on");
   });
 });
