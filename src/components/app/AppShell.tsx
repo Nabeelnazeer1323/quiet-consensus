@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MotionConfig } from "motion/react";
 import { OfflineBanner } from "./OfflineBanner";
 import { calibrationService, type BaselinePromptStatus } from "@/services/calibrationService";
@@ -7,6 +7,10 @@ import { VIEW_ORDER, type ViewMode } from "@/types/domain";
 import { IdentityProvider, useAnonymousIdentity } from "@/hooks/useAnonymousIdentity";
 import { useTheme } from "@/hooks/useTheme";
 import { VotesProvider, useVotes } from "@/hooks/useVotes";
+import { JourneyProvider, useJourneyCues } from "@/hooks/useJourneyCues";
+import { AnimatePresence } from "motion/react";
+import { MIRROR_UNLOCK_ANSWERS } from "@/domain/journeyCues";
+import { JourneyCuePill } from "./JourneyCuePill";
 import { questionsQuery } from "@/services/queries";
 import { AppFrame } from "./AppFrame";
 import { AppHeader } from "./AppHeader";
@@ -26,7 +30,9 @@ export function AppShell() {
     <MotionConfig reducedMotion="user">
       <IdentityProvider>
         <VotesProvider>
-          <ShellBody />
+          <JourneyProvider>
+            <ShellBody />
+          </JourneyProvider>
         </VotesProvider>
       </IdentityProvider>
     </MotionConfig>
@@ -71,10 +77,43 @@ function ShellBody() {
   }, [profile?.id]);
   const ready = votesReady && !!profile && baseline?.pid === profile.id;
 
+  // Journey cues: report view/overlays, retire cues when their action happens.
+  const journey = useJourneyCues();
+  const { reportView, setOverlay, markDone } = journey;
+  const firstView = useRef(view);
+  useEffect(() => {
+    reportView(view);
+    if (view !== firstView.current) markDone("hasSwitchedTab");
+    if (view === "mirror" && Object.keys(votes).length >= MIRROR_UNLOCK_ANSWERS) markDone("hasVisitedYouAfterUnlock");
+  }, [view, votes, reportView, markDone]);
+  useEffect(() => {
+    if (analysisId) markDone("hasOpenedPerspectives");
+  }, [analysisId, markDone]);
+  useEffect(() => setOverlay("analysis", analysisId !== null), [analysisId, setOverlay]);
+  useEffect(() => setOverlay("settings", profileOpen), [profileOpen, setOverlay]);
+  useEffect(() => setOverlay("login", loginOpen), [loginOpen, setOverlay]);
+  useEffect(() => setOverlay("studio", studioOpen), [studioOpen, setOverlay]);
+
   return (
     <>
       <AppFrame>
-        <AppHeader view={view} onViewChange={setView} onOpenProfile={() => setProfileOpen(true)} progress={pager.progress} dragging={pager.dragging} />
+        <AppHeader view={view} onViewChange={setView} onOpenProfile={() => setProfileOpen(true)} progress={pager.progress} dragging={pager.dragging} pulseMirror={journey.cue === "mirror"} />
+        <div className="pointer-events-none relative z-20 h-0">
+          <div className="absolute inset-x-0 top-2 flex justify-center px-4">
+            <AnimatePresence>
+              {journey.cue === "tabs" && (
+                <JourneyCuePill testId="cue-tabs" icon="sideways" onClick={() => markDone("hasSwitchedTab")} onDismiss={() => markDone("hasSwitchedTab")}>
+                  Swipe sideways anytime for Stream &amp; Mirror
+                </JourneyCuePill>
+              )}
+              {journey.cue === "mirror" && (
+                <JourneyCuePill testId="cue-mirror" onClick={() => setView("mirror")}>
+                  Your Mirror is taking shape · <span className="text-signal">View</span>
+                </JourneyCuePill>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
         <OfflineBanner />
         <main className="relative min-h-0 flex-1" data-testid={`view-${view}`}>
           {/* All three panes stay mounted so switching keeps scroll position and the Focus deck. */}

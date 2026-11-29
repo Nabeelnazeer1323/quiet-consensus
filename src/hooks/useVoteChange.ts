@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CHANGE_UI_WINDOW_MS } from "@/domain/voteChange";
 import { useVotes } from "./useVotes";
+import { useJourneyCues } from "./useJourneyCues";
 
 const FADE_MS = 400;
 
@@ -14,6 +15,12 @@ export function useVoteChange(questionId: string) {
   const [changing, setChanging] = useState(false);
   const [fading, setFading] = useState(false);
   const remaining = useRef(CHANGE_UI_WINDOW_MS);
+  const { setOverlay } = useJourneyCues();
+  const editing = open && changing;
+  useEffect(() => {
+    setOverlay(`vote-change:${questionId}`, editing);
+    return () => setOverlay(`vote-change:${questionId}`, false);
+  }, [editing, questionId, setOverlay]);
 
   useEffect(() => {
     if (!open) {

@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { useAnonymousIdentity } from "@/hooks/useAnonymousIdentity";
+import { useJourneyCues } from "@/hooks/useJourneyCues";
 import { THEMES, type ThemeId } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/platform/clipboard";
@@ -39,6 +40,7 @@ export function LifeMirrorSheet({
   onOpenStudio: () => void;
 }) {
   const { profile, passphrase, startFresh, updateDemographics } = useAnonymousIdentity();
+  const { reset: resetJourney } = useJourneyCues();
   const [revealed, setRevealed] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<"fresh" | "clear" | null>(null);
@@ -201,6 +203,7 @@ export function LifeMirrorSheet({
                   hardReload();
                 } else {
                   await startFresh();
+                  resetJourney();
                   onOpenChange(false);
                 }
                 setConfirm(null);

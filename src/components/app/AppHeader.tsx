@@ -8,19 +8,21 @@ export function AppHeader({
   onOpenProfile,
   progress,
   dragging,
+  pulseMirror = false,
 }: {
   view: ViewMode;
   onViewChange: (v: ViewMode) => void;
   onOpenProfile: () => void;
   progress?: number;
   dragging?: boolean;
+  pulseMirror?: boolean;
 }) {
   return (
     <header className="pt-safe relative z-10 flex items-center justify-between gap-3 border-b border-line/60 bg-canvas/90 px-4 py-3 backdrop-blur">
       <span className="w-10 shrink-0 font-headline text-lg text-fg-secondary" aria-hidden>
         ◐
       </span>
-      <ViewToggle value={view} onChange={onViewChange} {...(progress !== undefined ? { progress } : {})} {...(dragging !== undefined ? { dragging } : {})} />
+      <ViewToggle pulseMirror={pulseMirror} value={view} onChange={onViewChange} {...(progress !== undefined ? { progress } : {})} {...(dragging !== undefined ? { dragging } : {})} />
       <button
         onClick={onOpenProfile}
         aria-label="Open settings"

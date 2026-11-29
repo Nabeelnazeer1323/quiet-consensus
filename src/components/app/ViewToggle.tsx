@@ -12,12 +12,14 @@ export function ViewToggle({
   onChange,
   progress,
   dragging = false,
+  pulseMirror = false,
 }: {
   value: ViewMode;
   onChange: (v: ViewMode) => void;
   /** 0..2 position of the pager, so the indicator follows a drag. */
   progress?: number;
   dragging?: boolean;
+  pulseMirror?: boolean;
 }) {
   const pos = progress ?? MODES.findIndex((m) => m.id === value);
   return (
@@ -39,6 +41,9 @@ export function ViewToggle({
           )}
         >
           {m.label}
+          {pulseMirror && m.id === "mirror" && (
+            <span aria-hidden data-testid="mirror-pulse" className="absolute top-1.5 right-2 size-1.5 rounded-full bg-signal motion-safe:animate-pulse" />
+          )}
         </button>
       ))}
     </div>

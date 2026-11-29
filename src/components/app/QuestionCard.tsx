@@ -7,6 +7,7 @@ import type { CalibrationGuess } from "@/domain/calibration";
 import { PlotTwistBanner } from "./PlotTwistBanner";
 import { AnalysisPreviewButton } from "./AnalysisPreviewButton";
 import { VoteChangeControl } from "./VoteChangeControl";
+import { PerspectivesCallout } from "./PerspectivesCallout";
 import { useVoteChange } from "@/hooks/useVoteChange";
 import { useEffect, useRef } from "react";
 
@@ -19,6 +20,8 @@ export function QuestionCard({
   onCalibrate,
   perceptionGap,
   onOpenAnalysis,
+  showPerspectivesCue = false,
+  reserveCueSpace = false,
 }: {
   question: Question;
   votedOptionId: string | undefined;
@@ -28,6 +31,9 @@ export function QuestionCard({
   onCalibrate?: (guess: CalibrationGuess | null) => void;
   perceptionGap?: string | undefined;
   onOpenAnalysis?: () => void;
+  showPerspectivesCue?: boolean;
+  /** Leave room at the bottom for the floating "next question" pill. */
+  reserveCueSpace?: boolean;
 }) {
   const change = useVoteChange(question.id);
   const shownVote = change.changing ? undefined : votedOptionId;
@@ -56,7 +62,7 @@ export function QuestionCard({
       data-mood={question.mood}
       data-testid={`card-${question.id}`}
       data-state={calibrating ? "calibrating" : revealed ? "revealed" : "blind"}
-      className="flex h-full snap-start snap-always flex-col bg-mood-surface px-6 pt-5 pb-6"
+      className={reserveCueSpace ? "flex h-full snap-start snap-always flex-col bg-mood-surface px-6 pt-5 pb-20 transition-[padding]" : "flex h-full snap-start snap-always flex-col bg-mood-surface px-6 pt-5 pb-6 transition-[padding]"}
     >
       <div className="flex h-[12%] items-start">
         <span
@@ -105,6 +111,7 @@ export function QuestionCard({
         {!calibrating && votedOptionId !== undefined && (
           <VoteChangeControl open={change.open} changing={change.changing} fading={change.fading} onStart={change.start} onCancel={change.cancel} />
         )}
+        {revealed && shownVote !== undefined && showPerspectivesCue && <PerspectivesCallout />}
         {revealed && shownVote !== undefined && (
           <AnalysisPreviewButton question={question} optionId={shownVote} onOpen={() => { lockChange(); onOpenAnalysis?.(); }} />
         )}

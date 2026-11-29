@@ -39,3 +39,7 @@ Phase 10 note: offline caching is temporarily paused for the approved cleanup re
 ## Accidental tap correction
 - [x] One-time "Wrong tap? Change" within 7s (store ceiling 10s); locks on swipe-away, tab change or opening analysis; answered count unchanged; tests + mobile browser check pass.
 - [ ] Backend: move aggregate/slice counts −1/+1 and re-pick the analysis fact per choice when votes move to the server (seed percentages are fixed today).
+
+## Journey cues
+- [x] Just-in-time cues: next question (pill + one peek), Perspectives callout (answers 2–3), sideways tabs (answer 4+), Mirror unlock (answer 5+); one at a time, paused under overlays; reset by Clear All / Start Fresh; tests + mobile browser checks pass.
+- [ ] Hook the future vote-6 passphrase sheet into `setOverlay`/`voteClaimed` when it is built.
