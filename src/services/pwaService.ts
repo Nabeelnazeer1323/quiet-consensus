@@ -1,5 +1,4 @@
-import { observeInstall, promptInstall } from "@/platform/install";
-import { registerServiceWorker, requestAppRefresh, setRefreshBlocked } from "@/platform/pwa";
+import { observeInstall, promptInstall, registerServiceWorker, requestAppRefresh, setRefreshBlocked } from "@/platform/pwa";
 import type { PwaState } from "@/types/pwa";
 
 const initial: PwaState = { installed: false, canPrompt: false, guide: "browser", updateReady: false };

@@ -15,8 +15,8 @@ Source: uploaded spec + Batch 1 plan. One phase at a time; each phase must pass 
 - [x] 10. PWA manifest/offline, accessibility, release pass
 
 ## Current refinement
-- [x] Safe PWA refresh notices and browser-specific installation controls; regression suite and phone/desktop guide + saved-vote checks pass. Update lifecycle tested with simulated releases; actual Firefox install/update still needs a published-device check.
-- [ ] Firefox stale-cache cleanup release — waiting for permission to temporarily pause offline use for one published release.
+- [x] Prompt-only, dismissible update pill; visible-resume checks throttled to three minutes; quiet installation row with inline mobile guides and standalone/unsupported-browser hiding.
+- [x] Approved same-path cache cleanup with offline caching paused, install metadata retained, unrelated caches preserved, and no automatic navigation of active clients; regression suite and browser controls/saved-vote checks pass. Actual cleanup on an installed Firefox device requires publishing this release and a device check.
 - [x] Focus analysis tap target: subtle rounded shadow, highest-resonance same-answer preview, Perspectives/X-Ray label and vote count; all 87 tests pass and phone/desktop tap-to-open checks pass.
 
 ## Smoke path (manual, every phase)
@@ -28,4 +28,4 @@ Phase 6 note: calibration pacing counts Focus answers only (cooldown 6, new pers
 Phase 7 note: drawer opens only for answered questions (Focus pull-bar, Stream metadata row). Seed data has no City/Area slices yet, so that tab shows an empty state. Posted comments are device-local and visible to every persona on the device (like a server would).
 Phase 8 note: QR verified by decoding the downloaded PNG (restore URL). "Question Studio" entry in the sheet comes with step 9. Clear All Local Data reloads the app on purpose.
 Phase 9 note: Builder card is moved to position #5 of the Focus deck (or last if fewer remain). Studio submissions are saved per persona and never enter the curated feed; also reachable from the profile sheet.
-Phase 10 note: offline worker registers only on the published site (never in preview/dev; ?sw=off removes it). Pages load offline after one online visit. Real-device install not yet checked.
+Phase 10 note: offline caching is temporarily paused for the approved cleanup release; the published /sw.js clears the old app-shell caches and unregisters. Manifest/icons remain installable. Keep this cleanup worker deployed for one release cycle before restoring guarded offline support. Real-device install/update not yet checked.

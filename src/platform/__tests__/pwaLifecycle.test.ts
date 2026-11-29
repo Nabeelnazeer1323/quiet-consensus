@@ -1,86 +1,59 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const worker = vi.hoisted(() => ({
-  handlers: new Map<string, (event: { isUpdate?: boolean }) => void>(),
-  register: vi.fn(async () => undefined),
-  update: vi.fn(async () => {}),
-  activate: vi.fn(),
-  reload: vi.fn(),
+const mock = vi.hoisted(() => ({
+  options: null as null | { onNeedRefresh(): void; onRegisteredSW(url: string, registration: ServiceWorkerRegistration): void },
+  updateSW: vi.fn(async () => {}),
 }));
-vi.mock("@/platform/download", () => ({ reloadCurrentApp: worker.reload }));
-vi.mock("workbox-window", () => ({ Workbox: class {
-  addEventListener(type: string, handler: (event: { isUpdate?: boolean }) => void) { worker.handlers.set(type, handler); }
-  register = worker.register;
-  update = worker.update;
-  messageSkipWaiting = worker.activate;
+vi.mock("virtual:pwa-register", () => ({ registerSW: (options: NonNullable<typeof mock.options>) => {
+  mock.options = options;
+  return mock.updateSW;
 } }));
-
-afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllEnvs();
-  vi.restoreAllMocks();
-  document.body.innerHTML = "";
+beforeEach(() => {
+  vi.resetModules();
+  mock.options = null;
+  mock.updateSW.mockClear();
+  vi.stubEnv("PROD", true);
+  Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { addEventListener: vi.fn(), getRegistrations: async () => [] } });
 });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
-describe("published update lifecycle", () => {
-  it("keeps active work intact, offers manual refresh, then reloads once when safely backgrounded", async () => {
-    vi.resetModules();
-    vi.stubEnv("PROD", true);
-    vi.useFakeTimers();
-    vi.spyOn(document, "hidden", "get").mockReturnValue(false);
-    Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { getRegistrations: async () => [] } });
+describe("prompt-only updates", () => {
+  it("never activates automatically, and calls updateSW(true) only on an explicit unblocked request", async () => {
     const pwa = await import("@/platform/pwa");
     const notify = vi.fn();
     pwa.registerServiceWorker(notify);
-    await vi.advanceTimersByTimeAsync(0);
-    pwa.setRefreshBlocked(false);
-    worker.handlers.get("controlling")?.({ isUpdate: false });
-    expect(notify).not.toHaveBeenCalled();
-
-    worker.handlers.get("controlling")?.({ isUpdate: true });
+    await vi.waitFor(() => expect(mock.options).not.toBeNull());
+    mock.options?.onNeedRefresh();
     expect(notify).toHaveBeenCalledWith(true);
-    await vi.advanceTimersByTimeAsync(60_000);
-    expect(worker.reload).not.toHaveBeenCalled();
-
-    pwa.setRefreshBlocked(true); // pending save or open Question Studio
+    expect(mock.updateSW).not.toHaveBeenCalled();
     expect(pwa.requestAppRefresh()).toBe(false);
-    vi.spyOn(document, "hidden", "get").mockReturnValue(true);
-    document.dispatchEvent(new Event("visibilitychange"));
-    expect(worker.reload).not.toHaveBeenCalled();
-    vi.spyOn(document, "hidden", "get").mockReturnValue(false);
-    pwa.setRefreshBlocked(false);
-    window.dispatchEvent(new Event("pointerdown"));
-    vi.spyOn(document, "hidden", "get").mockReturnValue(true);
-    document.dispatchEvent(new Event("visibilitychange"));
-    await vi.advanceTimersByTimeAsync(29_999);
-    expect(worker.reload).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(1);
-    expect(worker.reload).toHaveBeenCalledTimes(1);
-    document.dispatchEvent(new Event("visibilitychange"));
-    expect(worker.reload).toHaveBeenCalledTimes(1);
-  });
-  it("activates a waiting release only after a permitted refresh request", async () => {
-    vi.resetModules();
-    worker.handlers.clear();
-    worker.reload.mockClear();
-    worker.activate.mockClear();
-    vi.stubEnv("PROD", true);
-    vi.useFakeTimers();
-    vi.spyOn(document, "hidden", "get").mockReturnValue(false);
-    Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { getRegistrations: async () => [] } });
-    const pwa = await import("@/platform/pwa");
-    const notify = vi.fn();
-    pwa.registerServiceWorker(notify);
-    await vi.advanceTimersByTimeAsync(0);
-    worker.handlers.get("waiting")?.({ isUpdate: true });
-    expect(notify).toHaveBeenCalledWith(true);
-    expect(pwa.requestAppRefresh()).toBe(false);
-    expect(worker.activate).not.toHaveBeenCalled();
     pwa.setRefreshBlocked(false);
     expect(pwa.requestAppRefresh()).toBe(true);
-    expect(worker.activate).toHaveBeenCalledTimes(1);
-    expect(worker.reload).not.toHaveBeenCalled();
-    worker.handlers.get("controlling")?.({ isUpdate: true });
-    expect(worker.reload).toHaveBeenCalledTimes(1);
+    expect(mock.updateSW).toHaveBeenCalledExactlyOnceWith(true);
+    expect(pwa.requestAppRefresh()).toBe(false);
+  });
+  it("checks visible resumes at most once per three minutes", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    const listeners = vi.spyOn(document, "addEventListener");
+    const pwa = await import("@/platform/pwa");
+    pwa.registerServiceWorker();
+    await vi.advanceTimersByTimeAsync(0);
+    const update = vi.fn(async () => undefined);
+    mock.options?.onRegisteredSW("/sw.js", { update } as unknown as ServiceWorkerRegistration);
+    expect(update).toHaveBeenCalledTimes(1);
+    const resume = listeners.mock.calls.find(([type]) => type === "visibilitychange")?.[1];
+    const run = () => { if (typeof resume === "function") resume.call(document, new Event("visibilitychange")); };
+    vi.setSystemTime(179_999);
+    run();
+    expect(update).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(180_000);
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    run();
+    expect(update).toHaveBeenCalledTimes(1);
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    run();
+    expect(update).toHaveBeenCalledTimes(2);
   });
 });

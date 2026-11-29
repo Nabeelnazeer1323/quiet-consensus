@@ -180,9 +180,7 @@ export function LifeMirrorSheet({
               </button>
             </Section>
 
-            <Section title="Mirror on your device">
-              <PwaInstallButton />
-            </Section>
+            <PwaInstallButton />
 
             <Section title="Theme">
               <div className="grid grid-cols-3 gap-2">

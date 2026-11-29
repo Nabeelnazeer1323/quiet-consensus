@@ -9,6 +9,7 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
+import { copyFile } from "node:fs/promises";
 
 export default defineConfig({
   tanstackStart: {
@@ -18,37 +19,35 @@ export default defineConfig({
   },
   vite: {
     plugins: [
-      // Offline support. Registration happens only via src/platform/pwa.ts (guarded; never in dev/preview).
+      // Cleanup release: keep install metadata, retire the old app-shell caches.
       VitePWA({
-        registerType: "autoUpdate",
+        registerType: "prompt",
+        selfDestroying: true,
         injectRegister: null,
         manifest: false, // static public/manifest.webmanifest
         filename: "sw.js",
         outDir: "dist/client", // served root of the TanStack Start client build
         devOptions: { enabled: false },
         workbox: {
+          cleanupOutdatedCaches: true,
           globDirectory: "dist/client",
-          globPatterns: ["**/*.{js,css,woff2,png,svg,ico,webmanifest}"],
+          globPatterns: [],
           navigateFallback: null, // SSR app: no index.html; navigations use NetworkFirst below
-          runtimeCaching: [
-            {
-              urlPattern: ({ request, url }) => request.mode === "navigate" && !url.pathname.startsWith("/~oauth"),
-              handler: "NetworkFirst",
-              options: { networkTimeoutSeconds: 4 },
-            },
-            {
-              urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/assets\/.+-[\w-]{8,}\.(?:js|css|woff2|png|svg|ico)$/.test(url.pathname),
-              handler: "CacheFirst",
-              options: { cacheName: "assets", expiration: { maxEntries: 200 } },
-            },
-            {
-              urlPattern: ({ url }) => url.origin === "https://fonts.googleapis.com" || url.origin === "https://fonts.gstatic.com",
-              handler: "StaleWhileRevalidate",
-              options: { cacheName: "fonts", expiration: { maxEntries: 30 } },
-            },
-          ],
+          runtimeCaching: [],
         },
       }),
+      {
+        name: "mirror-scoped-pwa-cleanup",
+        // VitePWA's default selfDestroying worker deletes every origin cache and
+        // navigates active clients. Use the same-path, scoped cleanup instead.
+        closeBundle: {
+          order: "post",
+          sequential: true,
+          async handler() {
+            await copyFile("public/sw.js", "dist/client/sw.js");
+          },
+        },
+      },
     ],
   },
 });

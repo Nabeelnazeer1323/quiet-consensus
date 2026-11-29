@@ -1,56 +1,24 @@
-/**
- * The ONLY service-worker registrar (offline support). Refuses — and cleans up — in dev,
- * iframes, Lovable preview hosts and with ?sw=off. A native Capacitor build skips this entirely.
- */
-import { canAutoRefresh, REFRESH_IDLE_MS } from "@/domain/pwa";
+/** Single guarded PWA adapter: user-initiated installation and refresh only. */
+import { installGuideFor, shouldCheckUpdate } from "@/domain/pwa";
 import { reloadCurrentApp } from "@/platform/download";
+import type { InstallGuide } from "@/types/pwa";
 
 const SW_PATH = "/sw.js";
 let started = false;
 let updateReady = false;
-let controllingUpdate = false;
-let requested = false;
 let refreshing = false;
 let blockedByApp = true;
-let lastActivity = Date.now();
-let timer: ReturnType<typeof setTimeout> | undefined;
-let activateWaiting: (() => void) | undefined;
-let notifyUpdate: (ready: boolean) => void = () => {};
+let cleanupReady = false;
+let updateSW: ((reloadPage?: boolean) => Promise<void>) | undefined;
 
-export function setRefreshBlocked(blocked: boolean): void {
-  blockedByApp = blocked;
-  scheduleSafeRefresh();
-}
+export function setRefreshBlocked(blocked: boolean): void { blockedByApp = blocked; }
 
-function blocked(): boolean {
-  return blockedByApp || !!document.querySelector('[role="dialog"], [role="alertdialog"], [data-state="calibrating"]');
-}
-
-function reloadOnce(): void {
-  if (refreshing || !controllingUpdate || blocked()) return;
-  refreshing = true;
-  reloadCurrentApp();
-}
-
-/** Manual refresh is also blocked while a drawer, draft, or save is open. */
 export function requestAppRefresh(): boolean {
-  if (!updateReady || blocked()) return false;
-  requested = true;
-  if (controllingUpdate) reloadOnce();
-  else activateWaiting?.();
+  if (!updateReady || refreshing || blockedByApp || document.querySelector('[role="dialog"], [role="alertdialog"], [data-state="calibrating"]')) return false;
+  refreshing = true;
+  if (cleanupReady) reloadCurrentApp();
+  else void updateSW?.(true).catch(() => { refreshing = false; });
   return true;
-}
-
-function scheduleSafeRefresh(): void {
-  if (timer) clearTimeout(timer);
-  if (!updateReady || typeof document === "undefined") return;
-  if (canAutoRefresh({ background: document.hidden, idleMs: Date.now() - lastActivity, blocked: blocked() })) {
-    requested = true;
-    if (controllingUpdate) reloadOnce();
-    else activateWaiting?.();
-  } else if (document.hidden && !blocked()) {
-    timer = setTimeout(scheduleSafeRefresh, Math.max(1, REFRESH_IDLE_MS - (Date.now() - lastActivity)));
-  }
 }
 
 export function isSwBlockedHost(hostname: string): boolean {
@@ -70,60 +38,81 @@ async function unregisterAppSw() {
 export function registerServiceWorker(onUpdate: (ready: boolean) => void = () => {}): void {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
   let inIframe = true;
-  try {
-    inIframe = window.self !== window.top;
-  } catch {
-    /* cross-origin parent → iframe */
-  }
-  const blocked =
-    !import.meta.env.PROD || inIframe || isSwBlockedHost(window.location.hostname) || new URLSearchParams(window.location.search).get("sw") === "off";
-  if (blocked) {
+  try { inIframe = window.self !== window.top; } catch { /* Cross-origin parent. */ }
+  if (!import.meta.env.PROD || inIframe || isSwBlockedHost(window.location.hostname.toLowerCase()) || new URLSearchParams(window.location.search).get("sw") === "off") {
     void unregisterAppSw().catch(() => {});
     return;
   }
-  notifyUpdate = onUpdate;
   if (started) return;
   started = true;
-  const activity = () => {
-    lastActivity = Date.now();
-    scheduleSafeRefresh();
-  };
-  for (const event of ["pointerdown", "keydown", "input", "scroll"]) {
-    window.addEventListener(event, activity, { passive: true, capture: true });
-  }
-  document.addEventListener("visibilitychange", scheduleSafeRefresh);
-
-  // Workbox handles lifecycle events; no reload loops or release-version polling.
-  void import("workbox-window").then(async ({ Workbox }) => {
-    const worker = new Workbox(SW_PATH, { scope: "/", updateViaCache: "none" });
-    activateWaiting = () => worker.messageSkipWaiting();
-    const ready = () => {
-      updateReady = true;
-      notifyUpdate(true);
-      scheduleSafeRefresh();
-    };
-    worker.addEventListener("waiting", ready);
-    worker.addEventListener("controlling", (event) => {
-      if (!event.isUpdate && !updateReady) return;
-      controllingUpdate = true;
-      ready();
-      if (requested) reloadOnce();
-    });
-    const registration = await worker.register();
-    if (!registration) return;
-    const check = () => {
-      if (!document.hidden && navigator.onLine) void worker.update().catch(() => {});
-    };
-    document.addEventListener("visibilitychange", check);
-    window.addEventListener("online", check);
-    check();
-    // Seed the first SSR navigation after the generated worker controls the app.
-    void worker.controlling.then(async () => {
-      try {
-        if (window.location.pathname.startsWith("/~oauth")) return;
-        const cache = await caches.open(`workbox-runtime-${registration.scope}`);
-        if (!(await cache.match(window.location.pathname))) await cache.add(window.location.pathname);
-      } catch { /* Offline first-navigation caching is best effort. */ }
+  navigator.serviceWorker.addEventListener("message", (event: MessageEvent) => {
+    if (event.data?.type !== "MIRROR_CACHE_CLEARED") return;
+    cleanupReady = true;
+    updateReady = true;
+    onUpdate(true);
+  });
+  void import("virtual:pwa-register").then(({ registerSW }) => {
+    let lastCheck: number | null = null;
+    updateSW = registerSW({
+      immediate: true,
+      onNeedRefresh() { updateReady = true; onUpdate(true); },
+      onRegisteredSW(_url, registration) {
+        if (!registration) return;
+        const check = () => {
+          const now = Date.now();
+          if (document.visibilityState !== "visible" || !navigator.onLine || !shouldCheckUpdate(now, lastCheck)) return;
+          lastCheck = now;
+          void registration.update().catch(() => {});
+        };
+        document.addEventListener("visibilitychange", check);
+        check();
+      },
+      onRegisterError() { started = false; },
     });
   }).catch(() => { started = false; });
+}
+
+interface InstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+export interface InstallState { installed: boolean; canPrompt: boolean; guide: InstallGuide }
+let promptEvent: InstallPromptEvent | null = null;
+
+export function observeInstall(onChange: (state: InstallState) => void): () => void {
+  const media = window.matchMedia("(display-mode: standalone)");
+  const read = () => onChange({
+    installed: media.matches || ("standalone" in navigator && navigator.standalone === true),
+    canPrompt: promptEvent !== null,
+    guide: installGuideFor(navigator.userAgent, /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),
+  });
+  const beforePrompt = (event: Event) => {
+    // Suppress the automatic browser banner; never call prompt until tapped.
+    event.preventDefault();
+    promptEvent = event as InstallPromptEvent;
+    read();
+  };
+  const installed = () => {
+    promptEvent = null;
+    onChange({ installed: true, canPrompt: false, guide: installGuideFor(navigator.userAgent) });
+  };
+  window.addEventListener("beforeinstallprompt", beforePrompt);
+  window.addEventListener("appinstalled", installed);
+  media.addEventListener("change", read);
+  read();
+  return () => {
+    window.removeEventListener("beforeinstallprompt", beforePrompt);
+    window.removeEventListener("appinstalled", installed);
+    media.removeEventListener("change", read);
+  };
+}
+
+export async function promptInstall(): Promise<"accepted" | "dismissed" | "guide"> {
+  const event = promptEvent;
+  if (!event) return "guide";
+  promptEvent = null;
+  try {
+    await event.prompt();
+    return (await event.userChoice).outcome;
+  } catch { return "guide"; }
 }

@@ -6,11 +6,11 @@ import { renderApp } from "@/test/renderApp";
 beforeEach(() => clearAllAppData());
 
 describe("offline notice", () => {
-  it("appears when the connection drops and hides when it returns", async () => {
+  it("does not promise offline support during the cleanup release", async () => {
     renderApp();
     await screen.findByTestId("focus-feed");
     act(() => void window.dispatchEvent(new Event("offline")));
-    expect(screen.getByText(/You're offline/)).toBeInTheDocument();
+    expect(screen.queryByText(/You're offline/)).toBeNull();
     act(() => void window.dispatchEvent(new Event("online")));
     expect(screen.queryByText(/You're offline/)).toBeNull();
   });
