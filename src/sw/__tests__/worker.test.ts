@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
-import { activateRescue, registerWorker, type WorkerScope } from "@/sw/worker";
+import { activateRescue, NOTIFICATION_ICON, registerWorker, type WorkerScope } from "@/sw/worker";
 
 function setup(keys: string[]) {
   const order: string[] = [];
@@ -42,8 +42,31 @@ describe("stale-cache rescue", () => {
     registerWorker(t.scope, t.caches);
     const push = t.scope.addEventListener.mock.calls.find(([type]) => type === "push")?.[1] as (e: unknown) => void;
     push({ data: { json: () => ({ title: "New batch", body: "5 questions", url: "/?q=1" }) }, waitUntil: () => {} });
-    expect(t.scope.registration.showNotification).toHaveBeenCalledWith("New batch", { body: "5 questions", icon: "/icons/icon-192.png", badge: "/icons/badge-monochrome-96.png", data: { url: "/?q=1" } });
+    expect(t.scope.registration.showNotification).toHaveBeenCalledWith("New batch", { body: "5 questions", icon: "/icon-192.png", badge: "/icons/badge-monochrome-96.png", data: { url: "/?q=1" } });
     push({ data: { json: () => { throw new Error("bad"); } }, waitUntil: () => {} });
     expect(t.scope.registration.showNotification).toHaveBeenLastCalledWith("Mirror", expect.objectContaining({ data: { url: "/" } }));
+  });
+});
+
+describe("install icon assets", () => {
+  it("declares separate standard and maskable icons with matching real PNG dimensions", async () => {
+    const manifest = JSON.parse(await readFile("public/manifest.webmanifest", "utf8")) as {
+      icons: Array<{ src: string; sizes: string; type: string; purpose: string }>;
+    };
+    expect(manifest.icons).toEqual([
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ]);
+    for (const icon of manifest.icons) {
+      const png = await readFile(`public${icon.src}`);
+      expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+      expect(png.subarray(12, 16).toString("ascii")).toBe("IHDR");
+      expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`).toBe(icon.sizes);
+    }
+  });
+
+  it("uses the canonical standard icon for notifications", () => {
+    expect(NOTIFICATION_ICON).toBe("/icon-192.png");
   });
 });

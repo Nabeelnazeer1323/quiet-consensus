@@ -1,5 +1,5 @@
 /** Push-only service worker logic: no fetch handler and no Cache Storage writes. */
-export const NOTIFICATION_ICON = "/icons/icon-192.png";
+export const NOTIFICATION_ICON = "/icon-192.png";
 export const NOTIFICATION_BADGE = "/icons/badge-monochrome-96.png";
 
 interface ExtendableEventLike { waitUntil(promise: Promise<unknown>): void }
