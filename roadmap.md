@@ -16,7 +16,8 @@ Source: uploaded spec + Batch 1 plan. One phase at a time; each phase must pass 
 
 ## Current refinement
 - [x] Prompt-only, dismissible update pill; visible-resume checks throttled to three minutes; quiet installation row with inline mobile guides and standalone/unsupported-browser hiding.
-- [x] Approved same-path cache cleanup with offline caching paused, install metadata retained, unrelated caches preserved, and no automatic navigation of active clients; regression suite and browser controls/saved-vote checks pass. Actual cleanup on an installed Firefox device requires publishing this release and a device check.
+- [x] Single push-only service worker rescues stale installs (wipes all caches, reloads once); notifications row with test notification. Real device push/rescue check needs publishing.
+- [x] (superseded) Approved same-path cache cleanup with offline caching paused, install metadata retained, unrelated caches preserved, and no automatic navigation of active clients; regression suite and browser controls/saved-vote checks pass. Actual cleanup on an installed Firefox device requires publishing this release and a device check.
 - [x] Focus analysis tap target: subtle rounded shadow, highest-resonance same-answer preview, Perspectives/X-Ray label and vote count; all 87 tests pass and phone/desktop tap-to-open checks pass.
 
 ## Smoke path (manual, every phase)

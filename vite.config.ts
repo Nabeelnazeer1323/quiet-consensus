@@ -9,7 +9,6 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
-import { copyFile } from "node:fs/promises";
 
 export default defineConfig({
   tanstackStart: {
@@ -19,35 +18,18 @@ export default defineConfig({
   },
   vite: {
     plugins: [
-      // Cleanup release: keep install metadata, retire the old app-shell caches.
+      // Single push-only worker: no precache, no runtime caching (see src/sw.ts).
       VitePWA({
-        registerType: "prompt",
-        selfDestroying: true,
+        strategies: "injectManifest",
+        srcDir: "src",
+        filename: "sw.ts",
         injectRegister: null,
         manifest: false, // static public/manifest.webmanifest
-        filename: "sw.js",
         outDir: "dist/client", // served root of the TanStack Start client build
         devOptions: { enabled: false },
-        workbox: {
-          cleanupOutdatedCaches: true,
-          globDirectory: "dist/client",
-          globPatterns: [],
-          navigateFallback: null, // SSR app: no index.html; navigations use NetworkFirst below
-          runtimeCaching: [],
-        },
+        // injectionPoint undefined = no Workbox precache manifest (types omit undefined under exactOptionalPropertyTypes).
+        injectManifest: { injectionPoint: undefined as unknown as string, rollupFormat: "iife" }, // classic worker for Firefox
       }),
-      {
-        name: "mirror-scoped-pwa-cleanup",
-        // VitePWA's default selfDestroying worker deletes every origin cache and
-        // navigates active clients. Use the same-path, scoped cleanup instead.
-        closeBundle: {
-          order: "post",
-          sequential: true,
-          async handler() {
-            await copyFile("public/sw.js", "dist/client/sw.js");
-          },
-        },
-      },
     ],
   },
 });

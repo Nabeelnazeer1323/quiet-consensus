@@ -1,23 +1,7 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { Download, RefreshCw, X } from "lucide-react";
+import { useState, useSyncExternalStore } from "react";
+import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { pwaService } from "@/services/pwaService";
-
-export function PwaUpdateNotice({ blocked }: { blocked: boolean }) {
-  const state = useSyncExternalStore(pwaService.subscribe, pwaService.getSnapshot, pwaService.getServerSnapshot);
-  const [dismissed, setDismissed] = useState(false);
-  useEffect(() => {
-    pwaService.setRefreshBlocked(blocked);
-    return () => pwaService.setRefreshBlocked(true);
-  }, [blocked]);
-  if (!state.updateReady || dismissed) return null;
-  return <div role="status" className="fixed bottom-[calc(env(safe-area-inset-bottom)+1rem)] left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-line bg-elevated pl-4 pr-1 text-sm text-fg shadow-analysis">
-    <RefreshCw className="mr-1 size-3.5 text-fg-muted" />
-    <span>Update ready ·</span>
-    <Button variant="ghost" size="sm" disabled={blocked} onClick={() => pwaService.requestRefresh()} className="text-signal">Refresh</Button>
-    <Button variant="ghost" size="icon" aria-label="Dismiss update" onClick={() => setDismissed(true)} className="size-9 text-fg-muted"><X className="size-3.5" /></Button>
-  </div>;
-}
 
 export function PwaInstallButton() {
   const state = useSyncExternalStore(pwaService.subscribe, pwaService.getSnapshot, pwaService.getServerSnapshot);

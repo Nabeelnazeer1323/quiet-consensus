@@ -39,6 +39,7 @@ use the editor.
 - Build in phases per `roadmap.md`; every phase adds tests and runs the full suite before moving on.
 - Votes have one source of truth (`VotesProvider`/`useVotes`, backed by `voteService`, per persona); Focus and Stream must both read it rather than keep copies.
 - X-Ray rows come from `buildXRayRows` (src/domain/xray.ts), which strips distribution data from under-10 slices so components cannot render a masked percentage.
-- App-shell workers are registered only via `src/platform/pwa.ts` with dev/preview/iframe guards; the cleanup release uses VitePWA selfDestroying plus a same-path scoped cleanup worker so stale caches are removed without touching messaging caches or navigating active clients.
+- The app has ONE service worker, src/sw.ts (injectManifest, no precache, iife for Firefox): push + notificationclick only, no fetch handler or cache writes; activate wipes all Cache Storage and reloads clients only when legacy caches existed. Registered only via src/platform/pwa.ts with dev/preview/iframe guards — stops stale-build lockups for good.
+- Notification APIs live in src/platform/notifications.ts behind notificationService; permission is requested only from a button tap.
 - Focus analysis previews load through commentService and select via the pure topPerspective helper so vote-camp ranking stays testable without exposing seed data to screens.
-- PWA controls use pwaService and platform adapters; updates are explicit and dismissible, visibility checks are throttled to three minutes, and installation is user-initiated with inline mobile guides to avoid interrupting unfinished work.
+- PWA install controls use pwaService and platform adapters; installation is user-initiated with inline mobile guides.

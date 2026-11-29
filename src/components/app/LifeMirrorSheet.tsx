@@ -24,6 +24,7 @@ import { calibrationService } from "@/services/calibrationService";
 import { AGE_BRACKETS, FIELDS, type Question } from "@/types/domain";
 import { RecoveryCard } from "./RecoveryCardModal";
 import { PwaInstallButton } from "./PwaControls";
+import { NotificationControls } from "./NotificationControls";
 
 export function LifeMirrorSheet({
   open,
@@ -180,7 +181,10 @@ export function LifeMirrorSheet({
               </button>
             </Section>
 
-            <PwaInstallButton />
+            <Section title="Mirror on your device">
+              <PwaInstallButton />
+              <NotificationControls />
+            </Section>
 
             <Section title="Theme">
               <div className="grid grid-cols-3 gap-2">

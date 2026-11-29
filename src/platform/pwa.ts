@@ -1,25 +1,9 @@
-/** Single guarded PWA adapter: user-initiated installation and refresh only. */
+/** Single guarded service-worker adapter: registers the push-only /sw.js and handles installation. */
 import { installGuideFor, shouldCheckUpdate } from "@/domain/pwa";
-import { reloadCurrentApp } from "@/platform/download";
 import type { InstallGuide } from "@/types/pwa";
 
 const SW_PATH = "/sw.js";
 let started = false;
-let updateReady = false;
-let refreshing = false;
-let blockedByApp = true;
-let cleanupReady = false;
-let updateSW: ((reloadPage?: boolean) => Promise<void>) | undefined;
-
-export function setRefreshBlocked(blocked: boolean): void { blockedByApp = blocked; }
-
-export function requestAppRefresh(): boolean {
-  if (!updateReady || refreshing || blockedByApp || document.querySelector('[role="dialog"], [role="alertdialog"], [data-state="calibrating"]')) return false;
-  refreshing = true;
-  if (cleanupReady) reloadCurrentApp();
-  else void updateSW?.(true).catch(() => { refreshing = false; });
-  return true;
-}
 
 export function isSwBlockedHost(hostname: string): boolean {
   const h = hostname.toLowerCase();
@@ -35,7 +19,7 @@ async function unregisterAppSw() {
   await Promise.all(regs.filter((r) => r.active?.scriptURL.endsWith(SW_PATH) || r.installing?.scriptURL.endsWith(SW_PATH) || r.waiting?.scriptURL.endsWith(SW_PATH)).map((r) => r.unregister()));
 }
 
-export function registerServiceWorker(onUpdate: (ready: boolean) => void = () => {}): void {
+export function registerServiceWorker(): void {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
   let inIframe = true;
   try { inIframe = window.self !== window.top; } catch { /* Cross-origin parent. */ }
@@ -45,31 +29,25 @@ export function registerServiceWorker(onUpdate: (ready: boolean) => void = () =>
   }
   if (started) return;
   started = true;
-  navigator.serviceWorker.addEventListener("message", (event: MessageEvent) => {
-    if (event.data?.type !== "MIRROR_CACHE_CLEARED") return;
-    cleanupReady = true;
-    updateReady = true;
-    onUpdate(true);
-  });
-  void import("virtual:pwa-register").then(({ registerSW }) => {
+  // Classic (non-module) worker so older Firefox versions can run it; never read from HTTP cache.
+  void navigator.serviceWorker.register(SW_PATH, { scope: "/", updateViaCache: "none" }).then((registration) => {
     let lastCheck: number | null = null;
-    updateSW = registerSW({
-      immediate: true,
-      onNeedRefresh() { updateReady = true; onUpdate(true); },
-      onRegisteredSW(_url, registration) {
-        if (!registration) return;
-        const check = () => {
-          const now = Date.now();
-          if (document.visibilityState !== "visible" || !navigator.onLine || !shouldCheckUpdate(now, lastCheck)) return;
-          lastCheck = now;
-          void registration.update().catch(() => {});
-        };
-        document.addEventListener("visibilitychange", check);
-        check();
-      },
-      onRegisterError() { started = false; },
-    });
+    const check = () => {
+      const now = Date.now();
+      if (document.visibilityState !== "visible" || !navigator.onLine || !shouldCheckUpdate(now, lastCheck)) return;
+      lastCheck = now;
+      void registration.update().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", check);
+    check();
   }).catch(() => { started = false; });
+}
+
+/** Resolves to the active registration, or null where the worker is not allowed (preview, dev). */
+export async function readyRegistration(timeoutMs = 4000): Promise<ServiceWorkerRegistration | null> {
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return null;
+  const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs));
+  return Promise.race([navigator.serviceWorker.ready, timeout]);
 }
 
 interface InstallPromptEvent extends Event {

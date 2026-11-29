@@ -18,7 +18,6 @@ import { consumeRestoreFragment } from "@/platform/restoreLink";
 import { AnalysisDrawer } from "./AnalysisDrawer";
 import { QuestionStudioModal } from "./QuestionStudioModal";
 import type { StreamFilter } from "@/domain/streamFilters";
-import { PwaUpdateNotice } from "./PwaControls";
 
 export function AppShell() {
   return (
@@ -38,7 +37,7 @@ function ShellBody() {
   const { theme, setTheme } = useTheme();
   const { data: questions } = useSuspenseQuery(questionsQuery);
   const { profile } = useAnonymousIdentity();
-  const { ready: votesReady, votes, saving } = useVotes();
+  const { ready: votesReady, votes } = useVotes();
   const [analysisId, setAnalysisId] = useState<string | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
@@ -68,7 +67,6 @@ function ShellBody() {
 
   return (
     <>
-      <PwaUpdateNotice blocked={!ready || saving || profileOpen || loginOpen || studioOpen || analysisId !== null} />
       <AppFrame>
         <AppHeader view={view} onViewChange={setView} onOpenProfile={() => setProfileOpen(true)} />
         <OfflineBanner />

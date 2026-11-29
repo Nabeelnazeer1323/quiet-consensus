@@ -1,7 +1,7 @@
-import { observeInstall, promptInstall, registerServiceWorker, requestAppRefresh, setRefreshBlocked } from "@/platform/pwa";
+import { observeInstall, promptInstall, registerServiceWorker } from "@/platform/pwa";
 import type { PwaState } from "@/types/pwa";
 
-const initial: PwaState = { installed: false, canPrompt: false, guide: "browser", updateReady: false };
+const initial: PwaState = { installed: false, canPrompt: false, guide: "browser" };
 let state = initial;
 let initialized = false;
 const listeners = new Set<() => void>();
@@ -16,7 +16,7 @@ export const pwaService = {
     if (initialized) return;
     initialized = true;
     observeInstall(update);
-    registerServiceWorker((updateReady) => update({ updateReady }));
+    registerServiceWorker();
   },
   subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
   getSnapshot: () => state,
@@ -26,6 +26,4 @@ export const pwaService = {
     update({ canPrompt: false });
     return result;
   },
-  requestRefresh: requestAppRefresh,
-  setRefreshBlocked,
 };

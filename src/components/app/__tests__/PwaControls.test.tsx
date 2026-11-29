@@ -1,19 +1,19 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { PwaInstallButton, PwaUpdateNotice } from "@/components/app/PwaControls";
+import { PwaInstallButton } from "@/components/app/PwaControls";
 
 const service = vi.hoisted(() => ({
-  state: { installed: false, canPrompt: false, guide: "firefox-android", updateReady: false },
+  state: { installed: false, canPrompt: false, guide: "firefox-android" },
   install: vi.fn(async () => "guide"),
   refresh: vi.fn(() => true),
   block: vi.fn(),
 }));
 vi.mock("@/services/pwaService", () => ({ pwaService: {
   subscribe: () => () => {}, getSnapshot: () => service.state, getServerSnapshot: () => service.state,
-  install: service.install, requestRefresh: service.refresh, setRefreshBlocked: service.block,
+  install: service.install,
 } }));
 beforeEach(() => {
-  service.state = { installed: false, canPrompt: false, guide: "firefox-android", updateReady: false };
+  service.state = { installed: false, canPrompt: false, guide: "firefox-android" };
   vi.clearAllMocks();
 });
 describe("quiet installation", () => {
@@ -43,19 +43,5 @@ describe("quiet installation", () => {
     expect(service.install).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Install app" }));
     expect(service.install).toHaveBeenCalledTimes(1);
-  });
-});
-describe("optional refresh", () => {
-  it("dismisses without activating the update", () => {
-    service.state.updateReady = true;
-    render(<PwaUpdateNotice blocked={false} />);
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss update" }));
-    expect(service.refresh).not.toHaveBeenCalled();
-    expect(screen.queryByRole("status")).toBeNull();
-  });
-  it("disables refresh during unfinished work", () => {
-    service.state.updateReady = true;
-    render(<PwaUpdateNotice blocked />);
-    expect(screen.getByRole("button", { name: "Refresh" })).toBeDisabled();
   });
 });
