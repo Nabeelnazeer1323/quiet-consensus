@@ -35,3 +35,7 @@ Phase 10 note: offline caching is temporarily paused for the approved cleanup re
 
 ## Three-tab shell
 - [x] Focus | Stream | Mirror tabs with swipe navigation; Stream headings moved to the bottom; Life Mirror split into Mirror tab + Settings sheet.
+
+## Accidental tap correction
+- [x] One-time "Wrong tap? Change" within 7s (store ceiling 10s); locks on swipe-away, tab change or opening analysis; answered count unchanged; tests + mobile browser check pass.
+- [ ] Backend: move aggregate/slice counts −1/+1 and re-pick the analysis fact per choice when votes move to the server (seed percentages are fixed today).

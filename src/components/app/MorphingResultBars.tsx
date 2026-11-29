@@ -11,11 +11,14 @@ export function MorphingResultBars({
   votedOptionId,
   onVote,
   compact = false,
+  originalOptionId,
 }: {
   question: Question;
   votedOptionId: string | undefined;
   onVote: (optionId: string) => void;
   compact?: boolean;
+  /** While correcting a vote: the accidental pick, subtly marked among selectable options. */
+  originalOptionId?: string | undefined;
 }) {
   const revealed = votedOptionId !== undefined;
   return (
@@ -23,6 +26,7 @@ export function MorphingResultBars({
       {question.options.map((o) => {
         const pct = Math.round(question.distribution[o.id] ?? 0);
         const mine = o.id === votedOptionId;
+        const original = !revealed && o.id === originalOptionId;
         return (
           <motion.button
             key={o.id}
@@ -30,13 +34,14 @@ export function MorphingResultBars({
             transition={spring}
             disabled={revealed}
             onClick={() => onVote(o.id)}
-            aria-label={revealed ? `${o.label}: ${pct}%${mine ? " (your vote)" : ""}` : o.label}
+            data-original={original || undefined}
+            aria-label={revealed ? `${o.label}: ${pct}%${mine ? " (your vote)" : ""}` : original ? `${o.label} (current pick)` : o.label}
             className={cn(
               "relative w-full overflow-hidden rounded-2xl border text-left transition-colors",
               compact ? "min-h-11 px-3.5 text-sm" : "min-h-[52px] px-4 text-base",
               revealed
                 ? cn("cursor-default bg-bar-track", mine ? "border-line-active" : "border-transparent")
-                : "border-line bg-surface text-fg hover:bg-elevated active:scale-[0.99]",
+                : cn("bg-surface text-fg hover:bg-elevated active:scale-[0.99]", original ? "border-dashed border-line-active text-fg-secondary" : "border-line"),
             )}
           >
             {revealed && (

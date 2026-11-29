@@ -39,7 +39,9 @@ function ShellBody() {
   const { theme, setTheme } = useTheme();
   const { data: questions } = useSuspenseQuery(questionsQuery);
   const { profile } = useAnonymousIdentity();
-  const { ready: votesReady, votes } = useVotes();
+  const { ready: votesReady, votes, lockChange } = useVotes();
+  // Leaving the tab locks any open "Wrong tap? Change" option.
+  useEffect(() => lockChange(), [view, lockChange]);
   const [analysisId, setAnalysisId] = useState<string | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);

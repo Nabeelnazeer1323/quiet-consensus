@@ -57,4 +57,6 @@ export interface VoteResult {
   questionId: string;
   optionId: string;
   votedAt: string;
+  /** True once the one-time accidental-tap correction was used. Missing = false. */
+  hasChangedVote?: boolean;
 }

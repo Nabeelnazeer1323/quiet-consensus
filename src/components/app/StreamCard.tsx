@@ -2,6 +2,8 @@ import { compactCount } from "@/domain/format";
 import { analysisFact } from "@/domain/reveal";
 import type { Question } from "@/types/domain";
 import { MorphingResultBars } from "./MorphingResultBars";
+import { VoteChangeControl } from "./VoteChangeControl";
+import { useVoteChange } from "@/hooks/useVoteChange";
 
 /** Compact Stream card. Blind until voted: headline + buttons only, no tallies or hype. */
 export function StreamCard({
@@ -15,7 +17,9 @@ export function StreamCard({
   onVote: (optionId: string) => void;
   onOpenAnalysis?: () => void;
 }) {
-  const revealed = votedOptionId !== undefined;
+  const change = useVoteChange(question.id);
+  const shownVote = change.changing ? undefined : votedOptionId;
+  const revealed = shownVote !== undefined;
   const fact = analysisFact(question.plotTwist);
   return (
     <article
@@ -28,9 +32,18 @@ export function StreamCard({
         {question.mood === "builder" ? <span className="text-builder">From the Builder</span> : `#${question.topic}`}
       </p>
       <h3 className="mb-3 text-[15px] leading-snug font-medium text-fg">{question.prompt}</h3>
-      <MorphingResultBars question={question} votedOptionId={votedOptionId} onVote={onVote} compact />
+      <MorphingResultBars
+        question={question}
+        votedOptionId={shownVote}
+        onVote={change.changing ? (o) => void change.pick(o) : onVote}
+        originalOptionId={change.changing ? change.originalOptionId : undefined}
+        compact
+      />
+      {votedOptionId !== undefined && (
+        <VoteChangeControl open={change.open} changing={change.changing} fading={change.fading} onStart={change.start} onCancel={change.cancel} compact />
+      )}
       {revealed && (
-        <button onClick={onOpenAnalysis} aria-label="Open perspectives" className="mt-2.5 flex w-full flex-col gap-1 text-left">
+        <button onClick={() => { change.lock(); onOpenAnalysis?.(); }} aria-label="Open perspectives" className="mt-2.5 flex w-full flex-col gap-1 text-left">
           <p className="truncate text-[13px] text-fg-secondary" title={fact}>
             {fact}
           </p>

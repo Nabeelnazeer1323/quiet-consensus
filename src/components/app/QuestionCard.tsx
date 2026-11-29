@@ -6,6 +6,9 @@ import { MorphingResultBars } from "./MorphingResultBars";
 import type { CalibrationGuess } from "@/domain/calibration";
 import { PlotTwistBanner } from "./PlotTwistBanner";
 import { AnalysisPreviewButton } from "./AnalysisPreviewButton";
+import { VoteChangeControl } from "./VoteChangeControl";
+import { useVoteChange } from "@/hooks/useVoteChange";
+import { useEffect, useRef } from "react";
 
 /** Full-screen Focus card. Unanswered: prompt + buttons only (no counts, no hype). */
 export function QuestionCard({
@@ -26,9 +29,30 @@ export function QuestionCard({
   perceptionGap?: string | undefined;
   onOpenAnalysis?: () => void;
 }) {
-  const revealed = votedOptionId !== undefined && !calibrating;
+  const change = useVoteChange(question.id);
+  const shownVote = change.changing ? undefined : votedOptionId;
+  const revealed = shownVote !== undefined && !calibrating;
+  const ref = useRef<HTMLElement>(null);
+  const { open: changeOpen, lock: lockChange } = change;
+  // Swiping to another card locks the correction for good.
+  useEffect(() => {
+    const el = ref.current;
+    if (!changeOpen || !el || typeof IntersectionObserver === "undefined") return;
+    let seen = false; // only lock after this card was on screen (votes cast in Stream leave it offscreen)
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e) return;
+        if (e.intersectionRatio >= 0.5) seen = true;
+        else if (seen) lockChange();
+      },
+      { threshold: [0, 0.5] },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [changeOpen, lockChange]);
   return (
     <article
+      ref={ref}
       data-mood={question.mood}
       data-testid={`card-${question.id}`}
       data-state={calibrating ? "calibrating" : revealed ? "revealed" : "blind"}
@@ -54,7 +78,7 @@ export function QuestionCard({
           {revealed && (
             <motion.div key="reveal" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-3">
               <p className="font-headline text-xl text-fg" role="status">
-                {votedOptionId !== undefined && revealHeadline(question, votedOptionId)}
+                {shownVote !== undefined && revealHeadline(question, shownVote)}
               </p>
               {perceptionGap && (
                 <p className="rounded-xl border border-anomaly/40 px-3.5 py-2.5 text-sm text-fg" data-testid="perception-gap">
@@ -71,10 +95,18 @@ export function QuestionCard({
         {calibrating ? (
           <CalibrationPills onPick={(g) => onCalibrate?.(g)} />
         ) : (
-          <MorphingResultBars question={question} votedOptionId={votedOptionId} onVote={onVote} />
+          <MorphingResultBars
+            question={question}
+            votedOptionId={shownVote}
+            onVote={change.changing ? (o) => void change.pick(o) : onVote}
+            originalOptionId={change.changing ? change.originalOptionId : undefined}
+          />
         )}
-        {revealed && votedOptionId !== undefined && (
-          <AnalysisPreviewButton question={question} optionId={votedOptionId} onOpen={onOpenAnalysis} />
+        {!calibrating && votedOptionId !== undefined && (
+          <VoteChangeControl open={change.open} changing={change.changing} fading={change.fading} onStart={change.start} onCancel={change.cancel} />
+        )}
+        {revealed && shownVote !== undefined && (
+          <AnalysisPreviewButton question={question} optionId={shownVote} onOpen={() => { lockChange(); onOpenAnalysis?.(); }} />
         )}
       </div>
     </article>
