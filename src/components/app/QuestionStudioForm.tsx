@@ -12,6 +12,7 @@ import {
 } from "@/domain/questionQuality";
 import { useAnonymousIdentity } from "@/hooks/useAnonymousIdentity";
 import { cn } from "@/lib/utils";
+import { MyQuestionsList } from "./MyQuestionsList";
 import { submissionService } from "@/services/submissionService";
 import type { Question } from "@/types/domain";
 import type { SubmittedQuestion } from "@/types/submission";
@@ -168,21 +169,7 @@ export function QuestionStudioForm({ questions }: { questions: Question[] }) {
           </button>
         </form>
 
-        {submitted.length > 0 && (
-          <section className="border-t border-line pt-4" data-testid="submitted-list">
-            <h3 className="mb-2 text-xs uppercase tracking-wider text-fg-muted">Your questions ({submitted.length})</h3>
-            <ul className="flex flex-col gap-2">
-              {submitted.map((s) => (
-                <li key={s.id} className="text-sm text-fg-secondary">
-                  {s.prompt}{" "}
-                  <span className="font-data text-xs text-fg-muted">
-                    ({s.options.map((o, i) => (i === s.myAnswer ? `✓ ${o}` : o)).join(" / ")}) · Submitted for Batch #2
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <MyQuestionsList items={submitted} />
     </div>
   );
 }
