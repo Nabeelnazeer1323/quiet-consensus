@@ -3,7 +3,7 @@ import { sortMyQuestions } from "@/domain/myQuestions";
 import type { SubmittedQuestion } from "@/types/submission";
 
 const q = (id: string, submittedAt: string, createdAt?: string): SubmittedQuestion => ({
-  id, template: "Have you ever...", prompt: id, options: ["A", "B"], submittedAt, createdAt, status: "submitted-for-batch-2",
+  id, template: "Have you ever...", prompt: id, options: ["A", "B"], submittedAt, ...(createdAt ? { createdAt } : {}), status: "submitted-for-batch-2",
 });
 
 describe("sortMyQuestions", () => {
