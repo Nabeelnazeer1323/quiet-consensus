@@ -30,24 +30,24 @@ describe("Stream view", () => {
 
   it("voting inline reveals bars, metadata and plot twist", async () => {
     await openStream();
-    const card = screen.getByTestId("stream-q-imposter");
-    await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Yes" })));
+    const card = screen.getByTestId("stream-q-cashier-twenty");
+    await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Point it out" })));
     expect(card.dataset["state"]).toBe("revealed");
-    expect(card).toHaveTextContent("1.4k perspectives • 12.5k votes");
-    expect(within(card).getByLabelText("Yes: 71% (your vote)")).toBeInTheDocument();
+    expect(card).toHaveTextContent(/1\.7k perspectives • 15\.1k votes/);
+    expect(within(card).getByLabelText("Point it out: 58% (your vote)")).toBeInTheDocument();
   });
 
   it("a vote in Stream shows in Focus and vice versa", async () => {
     renderApp();
-    const focusCard = await screen.findByTestId("card-q-safety-net");
+    const focusCard = await screen.findByTestId("card-q-felt-unqualified");
     await act(async () => fireEvent.click(within(focusCard).getByRole("button", { name: "No" })));
     fireEvent.click(screen.getByRole("tab", { name: "Stream" }));
-    expect(screen.getByTestId("stream-q-safety-net").dataset["state"]).toBe("revealed");
+    expect(screen.getByTestId("stream-q-felt-unqualified").dataset["state"]).toBe("revealed");
     await act(async () =>
-      fireEvent.click(within(screen.getByTestId("stream-q-imposter")).getByRole("button", { name: "Yes" })),
+      fireEvent.click(within(screen.getByTestId("stream-q-cashier-twenty")).getByRole("button", { name: "Point it out" })),
     );
     fireEvent.click(screen.getByRole("tab", { name: "Focus" }));
-    expect(screen.getByTestId("card-q-imposter").dataset["state"]).toBe("revealed");
+    expect(screen.getByTestId("card-q-cashier-twenty").dataset["state"]).toBe("revealed");
   });
 
   it("Answered and topic filters narrow the list", async () => {
@@ -55,7 +55,7 @@ describe("Stream view", () => {
     fireEvent.click(screen.getByRole("button", { name: "Answered" }));
     expect(within(screen.getByTestId("stream-feed")).queryAllByRole("article")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "#Money" }));
-    const money = MOCK_QUESTIONS.filter((q) => q.topic === "Money").length;
+    const money = MOCK_QUESTIONS.filter((q) => q.category === "money").length;
     expect(within(screen.getByTestId("stream-feed")).getAllByRole("article")).toHaveLength(money);
   });
 
@@ -75,7 +75,7 @@ describe("Stream view", () => {
     fireEvent.click(screen.getByRole("button", { name: "#Money" }));
     expectSelectedFilter("#Money");
     expect(within(screen.getByTestId("stream-feed")).getAllByRole("article")).toHaveLength(
-      MOCK_QUESTIONS.filter((q) => q.topic === "Money").length,
+      MOCK_QUESTIONS.filter((q) => q.category === "money").length,
     );
   });
 
@@ -114,7 +114,7 @@ describe("Tab swipe navigation", () => {
 
   it("swipes Focus → Stream → Mirror and back, stopping at the ends", async () => {
     renderApp();
-    await screen.findByTestId("card-q-imposter");
+    await screen.findByTestId("card-q-cashier-twenty");
     const pager = screen.getByTestId("tab-pager");
     swipeOn(pager, 700, 200);
     expect(selectedTab()).toBe("Stream");
@@ -129,7 +129,7 @@ describe("Tab swipe navigation", () => {
 
   it("ignores vertical scrolls, edge starts and swipes on the heading bar", async () => {
     renderApp();
-    await screen.findByTestId("card-q-imposter");
+    await screen.findByTestId("card-q-cashier-twenty");
     const pager = screen.getByTestId("tab-pager");
     swipeOn(pager, 600, 450, 300);
     expect(selectedTab()).toBe("Focus");
@@ -143,7 +143,7 @@ describe("Tab swipe navigation", () => {
 
   it("is locked while the settings sheet is open", async () => {
     renderApp();
-    await screen.findByTestId("card-q-imposter");
+    await screen.findByTestId("card-q-cashier-twenty");
     fireEvent.click(screen.getByLabelText("Open settings"));
     await screen.findByTestId("life-mirror");
     swipeOn(screen.getByTestId("tab-pager"), 700, 200);
@@ -152,15 +152,15 @@ describe("Tab swipe navigation", () => {
 
   it("keeps Focus state after a round trip to Mirror", async () => {
     renderApp();
-    const card = await screen.findByTestId("card-q-imposter");
-    await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Yes" })));
+    const card = await screen.findByTestId("card-q-cashier-twenty");
+    await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Point it out" })));
     const pager = screen.getByTestId("tab-pager");
     swipeOn(pager, 700, 200);
     swipeOn(pager, 700, 200);
     swipeOn(pager, 200, 700);
     swipeOn(pager, 200, 700);
     expect(selectedTab()).toBe("Focus");
-    expect(screen.getByTestId("card-q-imposter")).toBe(card);
+    expect(screen.getByTestId("card-q-cashier-twenty")).toBe(card);
     expect(card.dataset["state"]).toBe("revealed");
   });
 });
@@ -170,7 +170,7 @@ describe("stream filter + format helpers", () => {
     const t = applyStreamFilter(MOCK_QUESTIONS, "trending", new Set());
     expect(t.length).toBeGreaterThan(0);
     expect(t.every((q) => q.trending)).toBe(true);
-    expect(applyStreamFilter(MOCK_QUESTIONS, "answered", new Set(["q-imposter"])).map((q) => q.id)).toEqual(["q-imposter"]);
+    expect(applyStreamFilter(MOCK_QUESTIONS, "answered", new Set(["q-cashier-twenty"])).map((q) => q.id)).toEqual(["q-cashier-twenty"]);
   });
   it("compacts counts", () => {
     expect(compactCount(980)).toBe("980");

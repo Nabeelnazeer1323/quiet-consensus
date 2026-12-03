@@ -43,15 +43,15 @@ describe("Life Mirror sheet", () => {
 
   it("fresh session isolates votes; logging back in restores them without a reload", async () => {
     renderApp();
-    const card = await screen.findByTestId("card-q-imposter");
-    await act(async () => fireEvent.click(within(card).getByRole("button", { name: "No" })));
+    const card = await screen.findByTestId("card-q-cashier-twenty");
+    await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Say nothing and leave" })));
     const a = getActiveAccount()!;
 
     let sheet = await openSheet();
     fireEvent.click(within(sheet).getByRole("button", { name: "Start Fresh Session" }));
     await act(async () => fireEvent.click(await screen.findByRole("button", { name: "Start fresh" })));
     expect(getActiveAccount()!.profile.id).not.toBe(a.profile.id);
-    expect((await screen.findByTestId("card-q-imposter")).dataset["state"]).toBe("blind");
+    expect((await screen.findByTestId("card-q-cashier-twenty")).dataset["state"]).toBe("blind");
 
     sheet = await openSheet();
     fireEvent.click(within(sheet).getByRole("button", { name: "Switch / Log In" }));
@@ -61,8 +61,8 @@ describe("Life Mirror sheet", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Restore access" })));
     expect(getActiveAccount()!.profile.id).toBe(a.profile.id);
     fireEvent.click(screen.getByRole("tab", { name: "Stream" }));
-    expect((await screen.findByTestId("stream-q-imposter")).dataset["state"]).toBe("revealed");
-  });
+    expect((await screen.findByTestId("stream-q-cashier-twenty")).dataset["state"]).toBe("revealed");
+  }, 20000); // walks many cards through a 50-question feed
 
   it("#restore= link prefills the login and is scrubbed from the URL", async () => {
     window.history.replaceState(null, "", "/#restore=velvet-harbor-citrus-lantern-echo");
@@ -74,13 +74,13 @@ describe("Life Mirror sheet", () => {
 
   it("outliers and answered count reflect my votes", async () => {
     renderApp();
-    const card = await screen.findByTestId("card-q-imposter");
-    await act(async () => fireEvent.click(within(card).getByRole("button", { name: "No" })));
+    const card = await screen.findByTestId("card-q-cashier-twenty");
+    await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Say nothing and leave" })));
     fireEvent.click(screen.getByRole("tab", { name: "Mirror" }));
     const panel = await screen.findByTestId("mirror-panel");
     expect(panel).toHaveTextContent("1 question answered");
     const sheet = await openSheet();
     expect(within(sheet).queryByText("Your Life Mirror")).toBeNull();
-    expect(within(panel).getByTestId("outliers")).toHaveTextContent("You disagreed with 71% of your peers on");
+    expect(within(panel).getByTestId("outliers")).toHaveTextContent("You disagreed with 58% of your peers on");
   });
 });

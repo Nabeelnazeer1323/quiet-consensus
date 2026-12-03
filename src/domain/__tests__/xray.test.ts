@@ -24,23 +24,30 @@ describe("X-Ray rows", () => {
   });
 
   it("locked copy counts the votes still needed", () => {
-    const rows = buildXRayRows(q("q-behind-peers"), "industry", "a", undefined);
+    const rows = buildXRayRows(q("q-phones-private"), "age_bracket", "yes", undefined); // 56+ has 3 votes
     const other = rows.find((r) => r.kind === "locked")!;
-    expect(other.kind === "locked" && lockedCopy(other.needed)).toBe("Gathering 4 more votes in this group to protect anonymity");
+    expect(other.kind === "locked" && lockedCopy(other.needed)).toBe("Gathering 7 more votes in this group to protect anonymity");
   });
 
   it("flags only one slice when two diverge equally", () => {
-    // q-imposter Yes: global 71; 18–24 = 64 and 32–40 = 78 both differ by 7
-    const rows = buildXRayRows(q("q-imposter"), "age", "a", undefined);
+    const base = q("q-cashier-twenty");
+    const tie = { ...base, distribution: { "point-it-out": 50, "say-nothing-and-leave": 50 }, breakdowns: { age_bracket: [
+      { label: "A", value: 1, sampleSize: 50, distribution: { "point-it-out": 40, "say-nothing-and-leave": 60 } },
+      { label: "B", value: 2, sampleSize: 50, distribution: { "point-it-out": 60, "say-nothing-and-leave": 40 } },
+    ] } };
+    const rows = buildXRayRows(tie, "age_bracket", "point-it-out", undefined);
     expect(rows.filter((r) => r.kind === "visible" && r.isMaxDivergence)).toHaveLength(1);
   });
 
   it("marks your cohort and flags the single biggest divergence", () => {
-    const rows = buildXRayRows(q("q-four-day-week"), "age", "a", { ageBracket: "25–31" });
-    // global 36; slices 24/33/45/56 → 41+ diverges most (20)
-    const flagged = rows.filter((r) => r.kind === "visible" && r.isMaxDivergence);
+    const question = q("q-cashier-twenty");
+    const rows = buildXRayRows(question, "age_bracket", "point-it-out", { age_bracket: 2 });
+    const visible = rows.filter((r) => r.kind === "visible");
+    const flagged = visible.filter((r) => r.isMaxDivergence);
     expect(flagged).toHaveLength(1);
-    expect(flagged[0]!.kind === "visible" && flagged[0]!.slice.label).toBe("41+");
-    expect(rows.find((r) => r.isYou)?.kind === "visible" && (rows.find((r) => r.isYou) as { slice: { label: string } }).slice.label).toBe("25–31");
+    const maxDelta = Math.max(...visible.map((r) => r.delta));
+    expect(flagged[0]!.delta).toBe(maxDelta);
+    const mine = rows.find((r) => r.isYou);
+    expect(mine?.kind === "visible" && mine.slice.label).toBe("25–31");
   });
 });

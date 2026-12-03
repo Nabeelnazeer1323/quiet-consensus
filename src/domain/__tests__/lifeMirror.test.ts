@@ -1,23 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { MOCK_QUESTIONS } from "@/data/mockQuestions";
+import type { VoteResult } from "@/types/domain";
 import { findOutliers, outlierCopy } from "@/domain/lifeMirror";
 import { buildRestoreUrl, consumeRestoreFragment } from "@/platform/restoreLink";
 import { clearAllAppData, getStore, writeJSON } from "@/platform/storage";
 
-const v = (questionId: string, optionId: string) => ({ questionId, optionId, votedAt: "" });
+const v = (questionId: string, optionId: string): VoteResult => ({
+  questionId, optionId, userId: "p", votedAt: "", createdAt: "", demographicSnapshot: {}, calibrationGuess: null, dwellMs: 0, isShadow: false,
+});
 
 describe("Your Outliers", () => {
   it("lists only minority votes, strongest disagreement first, max 3", () => {
     const votes = {
-      "q-imposter": v("q-imposter", "b"), // 29 → 71
-      "q-faking-happy": v("q-faking-happy", "b"), // 26 → 74
-      "q-rehearse-calls": v("q-rehearse-calls", "c"), // 15 → 85
-      "q-safety-net": v("q-safety-net", "b"), // 62 majority → not an outlier
-      "q-salary-talk": v("q-salary-talk", "a"), // 47 → 53
+      "q-cashier-twenty": v("q-cashier-twenty", "say-nothing-and-leave"), // 42 → 58
+      "q-relieved-cancel": v("q-relieved-cancel", "no"), // 21 → 79
+      "q-compare-progress": v("q-compare-progress", "no"), // 24 → 76
+      "q-felt-unqualified": v("q-felt-unqualified", "yes"), // 66 majority → not an outlier
+      "q-know-death-date": v("q-know-death-date", "yes"), // 36 → 64
     };
     const out = findOutliers(MOCK_QUESTIONS, votes);
-    expect(out.map((o) => o.question.id)).toEqual(["q-rehearse-calls", "q-faking-happy", "q-imposter"]);
-    expect(outlierCopy(out[0]!)).toBe("You disagreed with 85% of your peers on");
+    expect(out.map((o) => o.question.id)).toEqual(["q-relieved-cancel", "q-compare-progress", "q-know-death-date"]);
+    expect(outlierCopy(out[0]!)).toBe("You disagreed with 79% of your peers on");
   });
 });
 

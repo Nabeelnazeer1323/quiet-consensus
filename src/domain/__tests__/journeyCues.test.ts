@@ -17,13 +17,14 @@ describe("nextJourneyCue", () => {
     expect(nextJourneyCue(f, { ...ctx, answered: 3 })).toBe("perspectives");
     expect(nextJourneyCue(f, { ...ctx, answered: 4 })).toBe("tabs");
   });
-  it("tabs from answer 4, mirror from answer 5", () => {
+  it("tabs from answer 4, mirror from answer 10", () => {
     const f = done({ hasAdvancedFocusCard: true, hasOpenedPerspectives: true });
     expect(nextJourneyCue(f, { ...ctx, answered: 3 })).toBeNull();
     expect(nextJourneyCue(f, { ...ctx, answered: 4 })).toBe("tabs");
     expect(nextJourneyCue({ ...f, hasSwitchedTab: true }, { ...ctx, answered: 4 })).toBeNull();
-    expect(nextJourneyCue({ ...f, hasSwitchedTab: true }, { ...ctx, answered: 5 })).toBe("mirror");
-    expect(nextJourneyCue({ ...f, hasSwitchedTab: true }, { ...ctx, answered: 5, view: "mirror" })).toBeNull();
+    expect(nextJourneyCue({ ...f, hasSwitchedTab: true }, { ...ctx, answered: 9 })).toBeNull();
+    expect(nextJourneyCue({ ...f, hasSwitchedTab: true }, { ...ctx, answered: 10 })).toBe("mirror");
+    expect(nextJourneyCue({ ...f, hasSwitchedTab: true }, { ...ctx, answered: 10, view: "mirror" })).toBeNull();
   });
   it("silent while an overlay is open or a sheet claimed the vote", () => {
     expect(nextJourneyCue(EMPTY_JOURNEY, { ...ctx, overlayOpen: true })).toBeNull();

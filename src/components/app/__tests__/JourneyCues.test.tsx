@@ -15,9 +15,9 @@ const tick = (ms: number) => act(async () => vi.advanceTimersByTime(ms));
 describe("journey cues", () => {
   it("next-question cue appears after the first vote, hides with Perspectives, returns, and retires on tap", async () => {
     renderApp();
-    const card = await screen.findByTestId("card-q-imposter");
+    const card = await screen.findByTestId("card-q-cashier-twenty");
     expect(screen.queryByTestId("cue-next-question")).toBeNull();
-    await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Yes" })));
+    await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Point it out" })));
     await tick(900);
     expect(screen.getByTestId("cue-next-question")).toHaveTextContent(/next question/);
 
@@ -43,7 +43,7 @@ describe("journey cues", () => {
       if (skip) await act(async () => fireEvent.click(skip));
       await tick(900);
     };
-    await screen.findByTestId("card-q-imposter");
+    await screen.findByTestId("card-q-cashier-twenty");
     const ids = Array.from(document.querySelectorAll<HTMLElement>('[data-testid^="card-"]')).map((e) => e.dataset["testid"]!);
     await vote(ids[0]!);
     expect(screen.queryByTestId("cue-perspectives")).toBeNull();
@@ -55,12 +55,14 @@ describe("journey cues", () => {
     expect(screen.getByTestId("cue-tabs")).toBeInTheDocument();
     expect(screen.queryByTestId("cue-mirror")).toBeNull();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Dismiss tip" })));
-    await vote(ids[4]!);
+    for (let i = 4; i < 9; i++) await vote(ids[i]!);
+    expect(screen.queryByTestId("cue-mirror")).toBeNull(); // mirror opens at 10 answers
+    await vote(ids[9]!);
     await waitFor(() => expect(screen.queryByTestId("cue-tabs")).toBeNull());
     expect(screen.getByTestId("cue-mirror")).toBeInTheDocument();
     expect(screen.getByTestId("mirror-pulse")).toBeInTheDocument();
     await act(async () => fireEvent.click(within(screen.getByTestId("cue-mirror")).getByRole("button")));
     expect(journeyService.load().hasVisitedYouAfterUnlock).toBe(true);
     expect(journeyService.load().hasSwitchedTab).toBe(true);
-  });
+  }, 20000); // walks many cards through a 50-question feed
 });

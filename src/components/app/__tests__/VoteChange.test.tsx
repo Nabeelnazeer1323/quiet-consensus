@@ -10,8 +10,8 @@ afterEach(() => vi.useRealTimers());
 
 async function voteYes() {
   renderApp();
-  const card = await screen.findByTestId("card-q-imposter");
-  await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Yes" })));
+  const card = await screen.findByTestId("card-q-cashier-twenty");
+  await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Point it out" })));
   return card;
 }
 
@@ -19,20 +19,20 @@ describe("Wrong tap? Change", () => {
   it("changes the vote once without adding an answer", async () => {
     const card = await voteYes();
     await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Wrong tap? Change" })));
-    expect(within(card).getByRole("button", { name: "Yes (current pick)" })).toBeEnabled();
-    await act(async () => fireEvent.click(within(card).getByRole("button", { name: "No" })));
-    expect(within(card).getByRole("status")).toHaveTextContent("You're with 29% of people.");
+    expect(within(card).getByRole("button", { name: "Point it out (current pick)" })).toBeEnabled();
+    await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Say nothing and leave" })));
+    expect(within(card).getByRole("status")).toHaveTextContent("You're with 42% of people.");
     expect(within(card).queryByRole("button", { name: "Wrong tap? Change" })).toBeNull();
     const votes = await voteService.listVotes(getActiveAccount()!.profile.id);
-    expect(Object.keys(votes)).toEqual(["q-imposter"]);
-    expect(votes["q-imposter"]?.optionId).toBe("b");
+    expect(Object.keys(votes)).toEqual(["q-cashier-twenty"]);
+    expect(votes["q-cashier-twenty"]?.optionId).toBe("say-nothing-and-leave");
   });
 
   it("Cancel returns to the reveal and keeps the change available", async () => {
     const card = await voteYes();
     await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Wrong tap? Change" })));
     await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Cancel" })));
-    expect(within(card).getByLabelText("Yes: 71% (your vote)")).toBeDisabled();
+    expect(within(card).getByLabelText("Point it out: 58% (your vote)")).toBeDisabled();
     expect(within(card).getByRole("button", { name: "Wrong tap? Change" })).toBeInTheDocument();
   });
 

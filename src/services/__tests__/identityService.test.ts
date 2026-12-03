@@ -79,13 +79,13 @@ describe("sessions", () => {
 
   it("demographics update only the active profile", async () => {
     const a = await ids.getOrCreateSession();
-    await ids.updateDemographics({ ageBracket: "25–31" });
-    const updated = await ids.updateDemographics({ field: "Tech" });
-    expect(updated.demographics).toEqual({ ageBracket: "25–31", field: "Tech" });
+    await ids.updateDemographics({ age_bracket: 2 });
+    const updated = await ids.updateDemographics({ income_relative: 4 });
+    expect(updated.demographics).toEqual({ age_bracket: 2, income_relative: 4 });
     await ids.createFreshSession();
     expect((await ids.getOrCreateSession()).profile.demographics).toBeUndefined();
     await ids.loginWithPassphrase(a.passphrase);
-    expect((await ids.getOrCreateSession()).profile.demographics).toEqual({ ageBracket: "25–31", field: "Tech" });
+    expect((await ids.getOrCreateSession()).profile.demographics).toEqual({ age_bracket: 2, income_relative: 4 });
   });
 
   it("vault never stores the passphrase as the index key", async () => {

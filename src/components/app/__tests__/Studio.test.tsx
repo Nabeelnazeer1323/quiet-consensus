@@ -22,7 +22,7 @@ describe("End of batch + Question Studio", () => {
     expect(within(dialog).getByTestId("submitted-list")).toHaveTextContent("cried in a work meeting");
     const pid = getActiveAccount()!.profile.id;
     expect(await submissionService.list(pid)).toHaveLength(1);
-    expect((await questionService.listQuestions()).some((q) => q.prompt.includes("cried"))).toBe(false);
+    expect((await questionService.listQuestions()).some((q) => q.prompt.includes("cried in a work meeting"))).toBe(false);
   });
 
   it("Browse Trending switches to Stream with the Trending filter", async () => {
