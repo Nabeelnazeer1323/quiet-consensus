@@ -44,3 +44,10 @@ Phase 10 note: offline caching is temporarily paused for the approved cleanup re
 ## Journey cues
 - [x] Just-in-time cues: next question (pill + one peek), Perspectives callout (answers 2–3), sideways tabs (answer 4+), Mirror unlock (answer 5+); one at a time, paused under overlays; reset by Clear All / Start Fresh; tests + mobile browser checks pass.
 - [ ] Hook the future vote-6 passphrase sheet into `setOverlay`/`voteClaimed` when it is built.
+
+## Ask tab (step by step, confirm with user between steps)
+- [x] 1. Answer-on-create storage: `createWithAnswer` saves question + creator's answer in one write
+- [ ] 2. 4th tab in navigation (empty Ask pane)
+- [ ] 3. Ask form with required answer
+- [ ] 4. "Your questions" list
+- [ ] 5. Old Question Studio entry points open Ask
