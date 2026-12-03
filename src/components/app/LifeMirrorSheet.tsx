@@ -31,7 +31,6 @@ export function LifeMirrorSheet({
   theme,
   onThemeChange,
   onOpenLogin,
-  onOpenStudio,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -39,7 +38,6 @@ export function LifeMirrorSheet({
   onThemeChange: (t: ThemeId) => void;
   questions: Question[];
   onOpenLogin: () => void;
-  onOpenStudio: () => void;
 }) {
   const { profile, passphrase, startFresh, updateDemographics } = useAnonymousIdentity();
   const { reset: resetJourney } = useJourneyCues();
@@ -140,12 +138,6 @@ export function LifeMirrorSheet({
             {/* Preferences */}
             <Section title="Your Context">
               <YourContext demographics={profile?.demographics} onPick={(k, v) => void updateDemographics({ [k]: v })} />
-            </Section>
-
-            <Section title="Question Studio">
-              <button onClick={onOpenStudio} className="min-h-11 w-full rounded-xl border border-line text-sm text-fg-secondary hover:bg-tint">
-                Suggest a question for Batch #2
-              </button>
             </Section>
 
             <Section title="Mirror on your device">

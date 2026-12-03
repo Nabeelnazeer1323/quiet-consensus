@@ -15,7 +15,7 @@ export function EndOfBatchWorkshop({ onSuggest, onBrowseTrending }: { onSuggest:
       </div>
       <div className="flex flex-col gap-2.5">
         <button onClick={onSuggest} className="min-h-12 rounded-xl bg-signal text-sm font-medium text-signal-fg">
-          Suggest a question for Batch #2
+          Ask a question
         </button>
         <button onClick={onBrowseTrending} className="min-h-12 rounded-xl border border-line text-sm text-fg-secondary hover:bg-tint">
           Browse Trending in Stream View

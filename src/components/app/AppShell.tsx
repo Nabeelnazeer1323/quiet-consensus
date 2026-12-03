@@ -22,7 +22,6 @@ import { AnalysisDrawer } from "./AnalysisDrawer";
 import { TabPager } from "./TabPager";
 import { LifeMirrorPanel } from "./LifeMirrorPanel";
 import { AskPanel } from "./AskPanel";
-import { QuestionStudioModal } from "./QuestionStudioModal";
 import type { StreamFilter } from "@/domain/streamFilters";
 
 export function AppShell() {
@@ -50,7 +49,6 @@ function ShellBody() {
   useEffect(() => lockChange(), [view, lockChange]);
   const [analysisId, setAnalysisId] = useState<string | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
-  const [studioOpen, setStudioOpen] = useState(false);
   const [streamFilter, setStreamFilter] = useState<StreamFilter>("all");
   const [pager, setPager] = useState<{ progress: number; dragging: boolean }>({ progress: 0, dragging: false });
   const onProgress = useCallback((progress: number, dragging: boolean) => setPager({ progress, dragging }), []);
@@ -86,7 +84,6 @@ function ShellBody() {
   useEffect(() => setOverlay("analysis", analysisId !== null), [analysisId, setOverlay]);
   useEffect(() => setOverlay("settings", profileOpen), [profileOpen, setOverlay]);
   useEffect(() => setOverlay("login", loginOpen), [loginOpen, setOverlay]);
-  useEffect(() => setOverlay("studio", studioOpen), [studioOpen, setOverlay]);
 
   return (
     <>
@@ -117,13 +114,13 @@ function ShellBody() {
                 index={VIEW_ORDER.indexOf(view)}
                 onIndexChange={(i) => setView(VIEW_ORDER[i] ?? "focus")}
                 onProgress={onProgress}
-                locked={analysisId !== null || profileOpen || loginOpen || studioOpen}
+                locked={analysisId !== null || profileOpen || loginOpen}
                 panes={[
                   {
                     id: "focus",
                     node: (
                       <FocusFeed questions={questions} onOpenAnalysis={setAnalysisId}
-                        onSuggest={() => setStudioOpen(true)}
+                        onSuggest={() => setView("ask")}
                         onBrowseTrending={() => {
                           setStreamFilter("trending");
                           setView("stream");
@@ -136,7 +133,7 @@ function ShellBody() {
                     node: <StreamFeed questions={questions} onOpenAnalysis={setAnalysisId} filter={streamFilter} onFilterChange={setStreamFilter} />,
                   },
                   { id: "mirror", node: <LifeMirrorPanel questions={questions} /> },
-                  { id: "ask", node: <AskPanel /> },
+                  { id: "ask", node: <AskPanel questions={questions} /> },
                 ]}
               />
             </div>
@@ -154,16 +151,11 @@ function ShellBody() {
         theme={theme}
         onThemeChange={setTheme}
         questions={questions}
-        onOpenStudio={() => {
-          setProfileOpen(false);
-          setStudioOpen(true);
-        }}
         onOpenLogin={() => {
           setRestorePrefill(undefined);
           setLoginOpen(true);
         }}
       />
-      <QuestionStudioModal open={studioOpen} onOpenChange={setStudioOpen} questions={questions} />
       <LoginModal
         open={loginOpen}
         onOpenChange={setLoginOpen}
@@ -171,7 +163,6 @@ function ShellBody() {
         onSuccess={() => {
           setProfileOpen(false);
           setAnalysisId(null);
-          setStudioOpen(false);
         }}
       />
     </>
