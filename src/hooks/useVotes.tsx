@@ -1,13 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { haptics } from "@/platform/haptics";
+import { stealthUpdate } from "@/domain/stealthProfile";
+import { questionService } from "@/services/questionService";
 import { voteService, type VoteMap } from "@/services/voteService";
+import type { CalibrationGuessValue } from "@/types/domain";
 import { useAnonymousIdentity } from "./useAnonymousIdentity";
 
 interface VotesState {
   votes: VoteMap;
   ready: boolean;
   saving: boolean;
-  vote(questionId: string, optionId: string): Promise<void>;
+  /** Casts a vote; stealth profile cards also write their value to the profile right away. */
+  vote(questionId: string, optionId: string, meta?: { dwellMs?: number }): Promise<void>;
+  recordCalibrationGuess(questionId: string, guess: CalibrationGuessValue | null): Promise<void>;
   /** One-time accidental-tap correction; resolves to the service status. */
   changeVote(questionId: string, optionId: string): Promise<"changed" | "noop" | "rejected">;
   /** True while the "Wrong tap? Change" option is still open for this question (session-only). */
@@ -20,7 +25,9 @@ const Ctx = createContext<VotesState | null>(null);
 
 /** Single source of vote truth shared by Focus and Stream; reloads when the persona switches. */
 export function VotesProvider({ children }: { children: ReactNode }) {
-  const { profile } = useAnonymousIdentity();
+  const { profile, updateDemographics } = useAnonymousIdentity();
+  const demographicsRef = useRef(profile?.demographics);
+  demographicsRef.current = profile?.demographics;
   const pid = profile?.id ?? null;
   const [state, setState] = useState<{ pid: string | null; votes: VoteMap }>({ pid: null, votes: {} });
   const pending = useRef(new Set<string>());
@@ -38,14 +45,28 @@ export function VotesProvider({ children }: { children: ReactNode }) {
     };
   }, [pid]);
 
-  const vote = useCallback(
+  const syncStealth = useCallback(
     async (questionId: string, optionId: string) => {
+      const q = await questionService.getQuestion(questionId);
+      const patch = q ? stealthUpdate(q, optionId) : null;
+      if (patch) await updateDemographics(patch);
+    },
+    [updateDemographics],
+  );
+
+  const vote = useCallback(
+    async (questionId: string, optionId: string, meta?: { dwellMs?: number }) => {
       if (!pid || state.votes[questionId] || pending.current.has(questionId)) return;
       pending.current.add(questionId);
       setSavingCount((count) => count + 1);
       haptics.tap();
       try {
-        const v = await voteService.castVote(pid, questionId, optionId);
+        // Snapshot first: a stealth card's own value only shows up on later votes.
+        const v = await voteService.castVote(pid, questionId, optionId, {
+          demographicSnapshot: { ...(demographicsRef.current ?? {}) },
+          ...(meta?.dwellMs !== undefined ? { dwellMs: meta.dwellMs } : {}),
+        });
+        await syncStealth(questionId, v.optionId);
         setState((s) => (s.pid === pid ? { pid, votes: { ...s.votes, [questionId]: v } } : s));
         if (v.optionId === optionId) setChangeable((c) => new Set(c).add(questionId));
       } finally {
@@ -53,7 +74,7 @@ export function VotesProvider({ children }: { children: ReactNode }) {
         setSavingCount((count) => count - 1);
       }
     },
-    [pid, state.votes],
+    [pid, state.votes, syncStealth],
   );
 
   const lockChange = useCallback((questionId?: string) => {
@@ -74,10 +95,25 @@ export function VotesProvider({ children }: { children: ReactNode }) {
       lockChange(questionId);
       const v = res.vote;
       if (v) setState((s) => (s.pid === pid ? { pid, votes: { ...s.votes, [questionId]: v } } : s));
-      if (res.status === "changed") haptics.tap();
+      if (res.status === "changed") {
+        haptics.tap();
+        await syncStealth(questionId, optionId);
+      }
       return res.status;
     },
-    [pid, lockChange],
+    [pid, lockChange, syncStealth],
+  );
+
+  const recordCalibrationGuess = useCallback(
+    async (questionId: string, guess: CalibrationGuessValue | null) => {
+      if (!pid) return;
+      await voteService.setCalibrationGuess(pid, questionId, guess);
+      setState((s) => {
+        const cur = s.votes[questionId];
+        return s.pid === pid && cur ? { pid, votes: { ...s.votes, [questionId]: { ...cur, calibrationGuess: guess } } } : s;
+      });
+    },
+    [pid],
   );
 
   const canOfferChange = useCallback((questionId: string) => changeable.has(questionId), [changeable]);
@@ -88,11 +124,12 @@ export function VotesProvider({ children }: { children: ReactNode }) {
       ready: !!pid && state.pid === pid,
       saving: savingCount > 0,
       vote,
+      recordCalibrationGuess,
       changeVote,
       canOfferChange,
       lockChange,
     }),
-    [state, pid, vote, savingCount, changeVote, canOfferChange, lockChange],
+    [state, pid, vote, recordCalibrationGuess, savingCount, changeVote, canOfferChange, lockChange],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -3,6 +3,8 @@ import { applyStreamFilter, STREAM_FILTERS, type StreamFilter } from "@/domain/s
 import { nextStreamDockState, type StreamDockState } from "@/domain/streamDock";
 import { Button } from "@/components/ui/button";
 import { useVotes } from "@/hooks/useVotes";
+import { useAnonymousIdentity } from "@/hooks/useAnonymousIdentity";
+import { plotTwistFor } from "@/domain/plotTwist";
 import { cn } from "@/lib/utils";
 import type { Question } from "@/types/domain";
 import { StreamCard } from "./StreamCard";
@@ -19,6 +21,7 @@ export function StreamFeed({
   onFilterChange: (f: StreamFilter) => void;
 }) {
   const { votes, vote } = useVotes();
+  const { profile } = useAnonymousIdentity();
   const answered = useMemo(() => new Set(Object.keys(votes)), [votes]);
   const list = applyStreamFilter(questions, filter, answered);
   const filterButtons = useRef<Partial<Record<StreamFilter, HTMLButtonElement>>>({});
@@ -55,7 +58,14 @@ export function StreamFeed({
       >
         <div className="flex flex-col gap-2.5">
           {list.map((q) => (
-            <StreamCard key={q.id} question={q} votedOptionId={votes[q.id]?.optionId} onVote={(o) => void vote(q.id, o)} onOpenAnalysis={() => onOpenAnalysis(q.id)} />
+            <StreamCard
+              key={q.id}
+              question={q}
+              votedOptionId={votes[q.id]?.optionId}
+              fact={plotTwistFor(q, votes[q.id]?.optionId, profile?.demographics)}
+              onVote={(o, dwellMs) => void vote(q.id, o, { dwellMs })}
+              onOpenAnalysis={() => onOpenAnalysis(q.id)}
+            />
           ))}
           {list.length === 0 && (
             <p className="py-16 text-center text-sm text-fg-muted">

@@ -1,21 +1,19 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { PEEK_IDLE_MS, PEEK_PX } from "@/domain/journeyCues";
 import { useJourneyCues } from "@/hooks/useJourneyCues";
 import { isTouchDevice, prefersReducedMotion } from "@/platform/device";
 import { JourneyCuePill } from "./JourneyCuePill";
-import { BASELINE_PROMPT_POSITION } from "@/domain/baseline";
 import { perceptionGapCopy } from "@/domain/calibration";
 import { useAnonymousIdentity } from "@/hooks/useAnonymousIdentity";
 import { useCalibrationPacing } from "@/hooks/useCalibrationPacing";
 import { useVotes } from "@/hooks/useVotes";
-import type { BaselinePromptStatus } from "@/services/calibrationService";
-import { calibrationService } from "@/services/calibrationService";
 import type { Question } from "@/types/domain";
-import { BaselinePromptCard } from "./BaselinePromptCard";
 import { QuestionCard } from "./QuestionCard";
 import { EndOfBatchWorkshop } from "./EndOfBatchWorkshop";
 import { buildFocusDeck } from "@/domain/focusDeck";
+import { plotTwistFor } from "@/domain/plotTwist";
+import { pctExcludingEscape } from "@/domain/stealthProfile";
 
 /**
  * Snap feed of questions this persona hadn't answered when the deck opened.
@@ -25,22 +23,19 @@ import { buildFocusDeck } from "@/domain/focusDeck";
  */
 export function FocusFeed({
   questions,
-  baselineStatus,
   onOpenAnalysis,
   onSuggest,
   onBrowseTrending,
 }: {
   questions: Question[];
-  baselineStatus: BaselinePromptStatus;
   onOpenAnalysis: (id: string) => void;
   onSuggest: () => void;
   onBrowseTrending: () => void;
 }) {
-  const { votes, vote } = useVotes();
-  const { profile, updateDemographics } = useAnonymousIdentity();
+  const { votes, vote, recordCalibrationGuess } = useVotes();
+  const { profile } = useAnonymousIdentity();
   const pacing = useCalibrationPacing(profile!.id);
   const [deck] = useState(() => buildFocusDeck(questions, new Set(Object.keys(votes))));
-  const [showBaseline] = useState(() => baselineStatus === "pending" && !profile?.demographics?.ageBracket);
   const [calibrating, setCalibrating] = useState<string | null>(null);
   const { cue, flags, markDone, setOverlay } = useJourneyCues();
   // The calibration guess holds attention like a sheet: no cue on top of it.
@@ -100,25 +95,12 @@ export function FocusFeed({
     };
   }, [nextCue]);
 
-  const handleVote = (q: Question, optionId: string) => {
+  const handleVote = (q: Question, optionId: string, dwellMs: number) => {
     if (votes[q.id] || calibrating === q.id) return;
-    if (pacing.onAnswered(q)) setCalibrating(q.id);
+    if (pacing.onAnswered(q, optionId)) setCalibrating(q.id);
     setLastVoted(q.id);
-    void vote(q.id, optionId);
+    void vote(q.id, optionId, { dwellMs });
   };
-
-  const baseline = (
-    <BaselinePromptCard
-      demographics={profile?.demographics}
-      onChange={(d) => {
-        void updateDemographics(d).then(() => {
-          const next = { ...profile?.demographics, ...d };
-          if (next.ageBracket && next.field) void calibrationService.setBaselinePromptStatus(profile!.id, "done");
-        });
-      }}
-      onSkip={() => void calibrationService.setBaselinePromptStatus(profile!.id, "skipped")}
-    />
-  );
 
   return (
     <div className="relative h-full">
@@ -127,15 +109,16 @@ export function FocusFeed({
         const optionId = votes[q.id]?.optionId;
         const rec = pacing.results[q.id];
         return (
-          <Fragment key={q.id}>
-            {showBaseline && i === Math.min(BASELINE_PROMPT_POSITION, deck.length) && baseline}
             <QuestionCard
+              key={q.id}
               question={q}
               votedOptionId={optionId}
-              onVote={(o) => handleVote(q, o)}
+              onVote={(o, d) => handleVote(q, o, d)}
+              fact={plotTwistFor(q, optionId, profile?.demographics)}
               calibrating={calibrating === q.id}
               onCalibrate={(g) => {
-                pacing.record(q.id, g, q.distribution[optionId ?? ""] ?? 0);
+                pacing.record(q.id, g, optionId ? pctExcludingEscape(q, optionId) : 0);
+                void recordCalibrationGuess(q.id, g);
                 setCalibrating(null);
               }}
               onOpenAnalysis={() => onOpenAnalysis(q.id)}
@@ -143,10 +126,8 @@ export function FocusFeed({
               showPerspectivesCue={cue === "perspectives" && lastVoted === q.id}
               reserveCueSpace={nextCue && i === 0}
             />
-          </Fragment>
         );
       })}
-      {showBaseline && deck.length < BASELINE_PROMPT_POSITION && baseline}
       <EndOfBatchWorkshop onSuggest={onSuggest} onBrowseTrending={onBrowseTrending} />
     </div>
     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-[max(env(safe-area-inset-bottom),1rem)]">

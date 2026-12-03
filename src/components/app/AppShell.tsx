@@ -2,7 +2,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MotionConfig } from "motion/react";
 import { OfflineBanner } from "./OfflineBanner";
-import { calibrationService, type BaselinePromptStatus } from "@/services/calibrationService";
 import { VIEW_ORDER, type ViewMode } from "@/types/domain";
 import { IdentityProvider, useAnonymousIdentity } from "@/hooks/useAnonymousIdentity";
 import { useTheme } from "@/hooks/useTheme";
@@ -69,13 +68,7 @@ function ShellBody() {
     window.addEventListener("hashchange", check); // link opened while the app is already open
     return () => window.removeEventListener("hashchange", check);
   }, []);
-  const [baseline, setBaseline] = useState<{ pid: string; status: BaselinePromptStatus } | null>(null);
-  useEffect(() => {
-    if (!profile) return;
-    const pid = profile.id;
-    void calibrationService.getBaselinePromptStatus(pid).then((status) => setBaseline({ pid, status }));
-  }, [profile?.id]);
-  const ready = votesReady && !!profile && baseline?.pid === profile.id;
+  const ready = votesReady && !!profile;
 
   // Journey cues: report view/overlays, retire cues when their action happens.
   const journey = useJourneyCues();
@@ -117,7 +110,7 @@ function ShellBody() {
         <OfflineBanner />
         <main className="relative min-h-0 flex-1" data-testid={`view-${view}`}>
           {/* All three panes stay mounted so switching keeps scroll position and the Focus deck. */}
-          {ready && profile && baseline && (
+          {ready && profile && (
             <div key={profile.id} className="h-full">
               <TabPager
                 index={VIEW_ORDER.indexOf(view)}
@@ -128,7 +121,7 @@ function ShellBody() {
                   {
                     id: "focus",
                     node: (
-                      <FocusFeed questions={questions} baselineStatus={baseline.status} onOpenAnalysis={setAnalysisId}
+                      <FocusFeed questions={questions} onOpenAnalysis={setAnalysisId}
                         onSuggest={() => setStudioOpen(true)}
                         onBrowseTrending={() => {
                           setStreamFilter("trending");

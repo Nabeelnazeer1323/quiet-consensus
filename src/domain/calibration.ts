@@ -1,11 +1,12 @@
-import type { Question } from "@/types/domain";
+import { isEscapeHatch } from "@/domain/stealthProfile";
+import type { CalibrationGuessValue, Question } from "@/types/domain";
 
 /** At most one calibration every N answered Focus cards; also guarantees never back-to-back. */
 export const CALIBRATION_COOLDOWN = 6;
 /** Starting counter for a new persona: first calibration can happen after a few instant reveals. */
 export const CALIBRATION_INITIAL_COUNTER = 3;
 
-export type CalibrationGuess = "rare" | "half" | "most";
+export type CalibrationGuess = CalibrationGuessValue;
 
 export const GUESS_PILLS: { id: CalibrationGuess; label: string }[] = [
   { id: "rare", label: "Rare (<25%)" },
@@ -24,16 +25,17 @@ export interface CalibrationState {
 }
 
 export function isCalibrationEligible(q: Question): boolean {
-  return q.calibrationEligible && q.options.length === 2;
+  return q.calibrationEligible;
 }
 
-export function shouldCalibrate(q: Question, cardsSince: number): boolean {
-  return isCalibrationEligible(q) && cardsSince >= CALIBRATION_COOLDOWN;
+/** Escape-hatch picks ("Not currently working") never get a calibration challenge. */
+export function shouldCalibrate(q: Question, cardsSince: number, optionId?: string): boolean {
+  return isCalibrationEligible(q) && !isEscapeHatch(q, optionId) && cardsSince >= CALIBRATION_COOLDOWN;
 }
 
 /** Applies one answered Focus card to the pacing state. Returns whether to calibrate it. */
-export function applyAnsweredCard(state: CalibrationState, q: Question): { calibrate: boolean; next: CalibrationState } {
-  const calibrate = shouldCalibrate(q, state.cardsSinceLastCalibration);
+export function applyAnsweredCard(state: CalibrationState, q: Question, optionId?: string): { calibrate: boolean; next: CalibrationState } {
+  const calibrate = shouldCalibrate(q, state.cardsSinceLastCalibration, optionId);
   return {
     calibrate,
     next: { ...state, cardsSinceLastCalibration: calibrate ? 0 : state.cardsSinceLastCalibration + 1 },

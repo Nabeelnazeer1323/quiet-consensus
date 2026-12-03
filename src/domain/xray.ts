@@ -1,22 +1,16 @@
 import { isSliceVisible, votesNeeded } from "@/domain/privacy";
-import type { DemographicDimension, DemographicSlice, Question } from "@/types/domain";
-import type { AnonymousProfile } from "@/types/identity";
+import { DEMOGRAPHICS, XRAY_KEYS } from "@/domain/demographics";
+import type { DemographicKey, DemographicProfile, DemographicSlice, Question } from "@/types/domain";
 
-export const XRAY_DIMENSIONS: { id: DemographicDimension; label: string }[] = [
-  { id: "age", label: "Age" },
-  { id: "industry", label: "Industry" },
-  { id: "city", label: "City / Area" },
-  { id: "living", label: "Living Situation" },
-];
+export const XRAY_DIMENSIONS: { id: DemographicKey; label: string }[] = XRAY_KEYS.map((id) => ({ id, label: DEMOGRAPHICS[id].label }));
 
 export type XRayRow =
   | { kind: "locked"; label: string; needed: number; isYou: boolean }
   | { kind: "visible"; slice: DemographicSlice; isYou: boolean; isMaxDivergence: boolean; delta: number };
 
-function isYourSlice(dim: DemographicDimension, label: string, d: AnonymousProfile["demographics"]): boolean {
-  if (dim === "age") return d?.ageBracket === label;
-  if (dim === "industry") return d?.field === label;
-  return false;
+function isYourSlice(dim: DemographicKey, slice: DemographicSlice, d: DemographicProfile | undefined): boolean {
+  const mine = d?.[dim];
+  return mine !== undefined && slice.value === mine;
 }
 
 /**
@@ -25,9 +19,9 @@ function isYourSlice(dim: DemographicDimension, label: string, d: AnonymousProfi
  */
 export function buildXRayRows(
   q: Question,
-  dim: DemographicDimension,
+  dim: DemographicKey,
   focusOptionId: string,
-  demographics: AnonymousProfile["demographics"],
+  demographics: DemographicProfile | undefined,
 ): XRayRow[] {
   const slices = q.breakdowns[dim] ?? [];
   const global = q.distribution[focusOptionId] ?? 0;
@@ -35,7 +29,7 @@ export function buildXRayRows(
   const maxDelta = Math.max(-1, ...deltas);
   const maxIndex = maxDelta > 0 ? deltas.indexOf(maxDelta) : -1; // ties: flag only the first
   return slices.map((s, i) => {
-    const isYou = isYourSlice(dim, s.label, demographics);
+    const isYou = isYourSlice(dim, s, demographics);
     if (!isSliceVisible(s)) return { kind: "locked", label: s.label, needed: votesNeeded(s), isYou };
     return { kind: "visible", slice: s, isYou, isMaxDivergence: i === maxIndex, delta: deltas[i]! };
   });

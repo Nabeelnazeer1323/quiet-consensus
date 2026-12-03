@@ -21,6 +21,8 @@ export function MorphingResultBars({
   originalOptionId?: string | undefined;
 }) {
   const revealed = votedOptionId !== undefined;
+  if (question.type === "spectrum_5")
+    return <SpectrumScale question={question} votedOptionId={votedOptionId} onVote={onVote} compact={compact} originalOptionId={originalOptionId} />;
   return (
     <div className={cn("flex flex-col", compact ? "gap-1.5" : "gap-2.5")} role="group" aria-label="Answers">
       {question.options.map((o) => {
@@ -72,6 +74,75 @@ export function MorphingResultBars({
           </motion.button>
         );
       })}
+    </div>
+  );
+}
+
+/** spectrum_5: five tappable points between two labels; morphs into a 5-column distribution. */
+function SpectrumScale({
+  question,
+  votedOptionId,
+  onVote,
+  compact,
+  originalOptionId,
+}: {
+  question: Question;
+  votedOptionId: string | undefined;
+  onVote: (optionId: string) => void;
+  compact: boolean;
+  originalOptionId?: string | undefined;
+}) {
+  const revealed = votedOptionId !== undefined;
+  const max = Math.max(1, ...question.options.map((o) => question.distribution[o.id] ?? 0));
+  const { left = "", right = "" } = question.spectrumLabels ?? {};
+  return (
+    <div className="flex flex-col gap-2" role="group" aria-label="Answers" data-testid="spectrum">
+      <div className="flex justify-between gap-4 text-xs text-fg-muted">
+        <span>{left}</span>
+        <span className="text-right">{right}</span>
+      </div>
+      <motion.div layout transition={spring} className={cn("grid grid-cols-5 items-end gap-2", revealed ? (compact ? "h-20" : "h-28") : "h-12")}>
+        {question.options.map((o, i) => {
+          const pct = Math.round(question.distribution[o.id] ?? 0);
+          const mine = o.id === votedOptionId;
+          const original = !revealed && o.id === originalOptionId;
+          const hint = i === 0 ? ` (${left})` : i === question.options.length - 1 ? ` (${right})` : "";
+          return (
+            <motion.button
+              key={o.id}
+              layout
+              transition={spring}
+              disabled={revealed}
+              onClick={() => onVote(o.id)}
+              data-original={original || undefined}
+              aria-label={revealed ? `${o.label}: ${pct}%${mine ? " (your vote)" : ""}` : `${o.label} of 5${hint}${original ? " (current pick)" : ""}`}
+              className="flex h-full flex-col items-center justify-end gap-1"
+            >
+              {revealed ? (
+                <>
+                  <span className={cn("font-data text-xs tabular-nums", mine ? "text-fg" : "text-fg-muted")}>{pct}%</span>
+                  <motion.span
+                    className={cn("w-full rounded-md", mine ? "bg-bar-user" : "bg-bar-fill/50")}
+                    initial={{ height: 12 }}
+                    animate={{ height: `${Math.max(6, (pct / max) * 70)}%` }}
+                    transition={spring}
+                  />
+                  <span className={cn("text-xs", mine ? "text-fg" : "text-fg-muted")}>{o.label}</span>
+                </>
+              ) : (
+                <span
+                  className={cn(
+                    "flex size-11 items-center justify-center rounded-full border text-sm text-fg-secondary transition-colors hover:bg-tint",
+                    original ? "border-dashed border-line-active" : "border-line",
+                  )}
+                >
+                  {o.label}
+                </span>
+              )}
+            </motion.button>
+          );
+        })}
+      </motion.div>
     </div>
   );
 }

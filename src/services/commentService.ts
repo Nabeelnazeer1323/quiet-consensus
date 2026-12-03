@@ -2,6 +2,7 @@
  * Mock comment repository. Seed comments + locally posted ones (shared across personas on
  * this device, as a server would). Resonance is per persona. Backend: swap bodies for RPCs.
  */
+import { demographicLabel } from "@/domain/demographics";
 import { MOCK_COMMENTS } from "@/data/mockComments";
 import { personaKey, readJSON, writeJSON } from "@/platform/storage";
 import { uuid } from "@/platform/random";
@@ -35,14 +36,13 @@ export const commentService: CommentService = {
   async addComment(profile, questionId, optionId, text) {
     const clean = text.trim().slice(0, MAX_COMMENT_LENGTH);
     if (!clean) throw new Error("Empty comment");
-    const d = profile.demographics;
+    const age = demographicLabel("age_bracket", profile.demographics);
     const c: PerspectiveComment = {
       id: `local-${uuid()}`,
       questionId,
       optionId,
       authorHandle: profile.handle,
-      ...(d?.ageBracket ? { ageBracket: d.ageBracket } : {}),
-      ...(d?.field ? { field: d.field } : {}),
+      ...(age ? { ageBracket: age } : {}),
       text: clean,
       resonance: 0,
       createdAt: new Date().toISOString(),

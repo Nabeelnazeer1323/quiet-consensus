@@ -18,7 +18,9 @@ import { copyText } from "@/platform/clipboard";
 import { downloadNodeAsPng, hardReload } from "@/platform/download";
 import { currentOrigin } from "@/platform/restoreLink";
 import { clearAllAppData } from "@/platform/storage";
-import { AGE_BRACKETS, FIELDS, type Question } from "@/types/domain";
+import type { DemographicKey, Question } from "@/types/domain";
+import { DEMOGRAPHICS } from "@/domain/demographics";
+import { contextKeys } from "@/domain/stealthProfile";
 import { RecoveryCard } from "./RecoveryCardModal";
 import { PwaInstallButton } from "./PwaControls";
 import { NotificationControls } from "./NotificationControls";
@@ -136,10 +138,8 @@ export function LifeMirrorSheet({
             )}
 
             {/* Preferences */}
-            <Section title="About you (optional)">
-              <PillRow label="Age" options={AGE_BRACKETS} value={profile?.demographics?.ageBracket} onPick={(v) => void updateDemographics({ ageBracket: v })} />
-              <div className="h-3" />
-              <PillRow label="Field" options={FIELDS} value={profile?.demographics?.field} onPick={(v) => void updateDemographics({ field: v })} />
+            <Section title="Your Context">
+              <YourContext demographics={profile?.demographics} onPick={(k, v) => void updateDemographics({ [k]: v })} />
             </Section>
 
             <Section title="Question Studio">
@@ -227,22 +227,42 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function PillRow({ label, options, value, onPick }: { label: string; options: readonly string[]; value: string | undefined; onPick: (v: string) => void }) {
+/** Profile answers given through feed cards; changing one affects future votes only. */
+function YourContext({
+  demographics,
+  onPick,
+}: {
+  demographics: Partial<Record<DemographicKey, string | number>> | undefined;
+  onPick: (key: DemographicKey, value: string | number) => void;
+}) {
+  const keys = contextKeys(demographics);
+  if (keys.length === 0)
+    return <p className="text-sm text-fg-muted">Answers to “about you” questions in your feed will show up here, so you can update them if life changes.</p>;
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
-      {options.map((o) => (
-        <button
-          key={o}
-          aria-pressed={value === o}
-          onClick={() => onPick(o)}
-          className={cn(
-            "min-h-10 rounded-full border px-3.5 text-sm",
-            value === o ? "border-line-active bg-elevated text-fg" : "border-line text-fg-secondary hover:bg-tint",
-          )}
-        >
-          {o}
-        </button>
-      ))}
+    <div className="flex flex-col gap-4" data-testid="your-context">
+      {keys.map((k) => {
+        const def = DEMOGRAPHICS[k];
+        return (
+          <div key={k}>
+            <p className="mb-1.5 text-xs text-fg-muted">{def.label}</p>
+            <div role="group" aria-label={def.label} className="flex flex-wrap gap-2">
+              {def.values.map((o) => (
+                <button
+                  key={String(o.value)}
+                  aria-pressed={demographics?.[k] === o.value}
+                  onClick={() => onPick(k, o.value)}
+                  className={cn(
+                    "min-h-10 rounded-full border px-3.5 text-sm",
+                    demographics?.[k] === o.value ? "border-line-active bg-elevated text-fg" : "border-line text-fg-secondary hover:bg-tint",
+                  )}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -10,12 +10,15 @@ import { VoteChangeControl } from "./VoteChangeControl";
 import { PerspectivesCallout } from "./PerspectivesCallout";
 import { useVoteChange } from "@/hooks/useVoteChange";
 import { useEffect, useRef } from "react";
+import { useDwell } from "@/hooks/useDwell";
+import { CATEGORY_LABELS } from "@/domain/streamFilters";
 
 /** Full-screen Focus card. Unanswered: prompt + buttons only (no counts, no hype). */
 export function QuestionCard({
   question,
   votedOptionId,
   onVote,
+  fact,
   calibrating = false,
   onCalibrate,
   perceptionGap,
@@ -25,7 +28,9 @@ export function QuestionCard({
 }: {
   question: Question;
   votedOptionId: string | undefined;
-  onVote: (optionId: string) => void;
+  onVote: (optionId: string, dwellMs: number) => void;
+  /** Analysis fact for the current answer (personalised by the parent). */
+  fact?: string;
   /** Vote is saved but reveal is held until the user guesses or skips. */
   calibrating?: boolean;
   onCalibrate?: (guess: CalibrationGuess | null) => void;
@@ -39,6 +44,7 @@ export function QuestionCard({
   const shownVote = change.changing ? undefined : votedOptionId;
   const revealed = shownVote !== undefined && !calibrating;
   const ref = useRef<HTMLElement>(null);
+  const dwell = useDwell(ref);
   const { open: changeOpen, lock: lockChange } = change;
   // Swiping to another card locks the correction for good.
   useEffect(() => {
@@ -72,7 +78,7 @@ export function QuestionCard({
               : "rounded-full border border-line px-3 py-1 text-xs text-fg-muted"
           }
         >
-          {question.mood === "builder" ? "From the Builder" : question.topic}
+          {question.mood === "builder" ? "From the Builder" : CATEGORY_LABELS[question.category]}
         </span>
       </div>
 
@@ -91,7 +97,7 @@ export function QuestionCard({
                   {perceptionGap}
                 </p>
               )}
-              <PlotTwistBanner text={question.plotTwist} />
+              <PlotTwistBanner text={fact ?? question.plotTwist} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -104,7 +110,7 @@ export function QuestionCard({
           <MorphingResultBars
             question={question}
             votedOptionId={shownVote}
-            onVote={change.changing ? (o) => void change.pick(o) : onVote}
+            onVote={change.changing ? (o) => void change.pick(o) : (o) => onVote(o, dwell())}
             originalOptionId={change.changing ? change.originalOptionId : undefined}
           />
         )}

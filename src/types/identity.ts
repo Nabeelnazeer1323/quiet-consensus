@@ -1,11 +1,11 @@
+import type { DemographicProfile } from "./domain";
+
 export interface AnonymousProfile {
   id: string;
   handle: string;
   createdAt: string;
-  demographics?: {
-    ageBracket?: string;
-    field?: string;
-  };
+  /** Filled silently by Stealth Profile cards; editable in Settings → Your Context. */
+  demographics?: DemographicProfile;
 }
 
 export interface IdentityService {

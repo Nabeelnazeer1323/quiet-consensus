@@ -1,3 +1,4 @@
+import { TRAIT_UNLOCK_ANSWERS } from "@/domain/traits";
 import type { JourneyFlags } from "@/platform/journeyCues";
 import type { ViewMode } from "@/types/domain";
 
@@ -8,7 +9,8 @@ export const CUE_RETURN_MS = 300;
 export const PEEK_IDLE_MS = 1500;
 export const PEEK_PX = 28;
 export const TABS_CUE_TIMEOUT_MS = 6000;
-export const MIRROR_UNLOCK_ANSWERS = 5;
+/** Mirror "taking shape" cue appears once the trait spectrums unlock. */
+export const MIRROR_UNLOCK_ANSWERS = TRAIT_UNLOCK_ANSWERS;
 
 export interface CueContext {
   answered: number;

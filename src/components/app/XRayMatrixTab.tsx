@@ -3,7 +3,7 @@ import { Lock } from "lucide-react";
 import { useAnonymousIdentity } from "@/hooks/useAnonymousIdentity";
 import { cn } from "@/lib/utils";
 import { XRAY_DIMENSIONS, buildXRayRows, lockedCopy } from "@/domain/xray";
-import type { DemographicDimension, Distribution, Question } from "@/types/domain";
+import type { DemographicKey, Distribution, Question } from "@/types/domain";
 
 const SEGMENT_TONES = ["bg-bar-fill", "bg-bar-fill/60", "bg-bar-fill/35", "bg-bar-fill/20"];
 
@@ -23,7 +23,7 @@ function SplitBar({ question, dist, myOptionId }: { question: Question; dist: Di
 
 export function XRayMatrixTab({ question, myOptionId }: { question: Question; myOptionId: string }) {
   const { profile } = useAnonymousIdentity();
-  const [dim, setDim] = useState<DemographicDimension>("age");
+  const [dim, setDim] = useState<DemographicKey>("age_bracket");
   const rows = buildXRayRows(question, dim, myOptionId, profile?.demographics);
   const myLabel = question.options.find((o) => o.id === myOptionId)?.label ?? "";
 

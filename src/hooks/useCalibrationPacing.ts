@@ -25,10 +25,10 @@ export function useCalibrationPacing(profileId: string) {
 
   /** Call once when a Focus card is answered. Returns true if this card should calibrate. */
   const onAnswered = useCallback(
-    (q: Question): boolean => {
+    (q: Question, optionId?: string): boolean => {
       const cur = ref.current;
       if (!cur) return false;
-      const { calibrate, next } = applyAnsweredCard(cur, q);
+      const { calibrate, next } = applyAnsweredCard(cur, q, optionId);
       commit(next);
       return calibrate;
     },
