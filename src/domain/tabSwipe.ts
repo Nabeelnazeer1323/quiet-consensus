@@ -1,4 +1,4 @@
-/** Pure gesture arbitration for the Focus | Stream | Mirror pager. */
+/** Pure gesture arbitration for the Focus | Stream | Mirror | Ask pager. */
 export const SWIPE_DEADZONE = 12;
 export const SWIPE_AXIS_RATIO = 1.3;
 export const SWIPE_EDGE = 24;

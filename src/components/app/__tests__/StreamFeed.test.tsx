@@ -112,7 +112,7 @@ describe("Tab swipe navigation", () => {
     fireEvent.touchEnd(el, { changedTouches: [{ clientX: toX, clientY: 300 + dy }] });
   }
 
-  it("swipes Focus → Stream → Mirror and back, stopping at the ends", async () => {
+  it("swipes Focus → Stream → Mirror → Ask and back, stopping at the ends", async () => {
     renderApp();
     await screen.findByTestId("card-q-cashier-twenty");
     const pager = screen.getByTestId("tab-pager");
@@ -121,8 +121,13 @@ describe("Tab swipe navigation", () => {
     swipeOn(pager, 700, 200);
     expect(selectedTab()).toBe("Mirror");
     swipeOn(pager, 700, 200);
-    expect(selectedTab()).toBe("Mirror");
+    expect(selectedTab()).toBe("Ask");
+    swipeOn(pager, 700, 200);
+    expect(selectedTab()).toBe("Ask");
     swipeOn(pager, 200, 700);
+    swipeOn(pager, 200, 700);
+    swipeOn(pager, 200, 700);
+    expect(selectedTab()).toBe("Focus");
     swipeOn(pager, 200, 700);
     expect(selectedTab()).toBe("Focus");
   });

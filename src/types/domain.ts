@@ -1,5 +1,5 @@
-export type ViewMode = "focus" | "stream" | "mirror";
-export const VIEW_ORDER: ViewMode[] = ["focus", "stream", "mirror"];
+export type ViewMode = "focus" | "stream" | "mirror" | "ask";
+export const VIEW_ORDER: ViewMode[] = ["focus", "stream", "mirror", "ask"];
 export type Mood = "quirk" | "benchmark" | "builder";
 
 export type QuestionType = "binary" | "single_select" | "spectrum_5";

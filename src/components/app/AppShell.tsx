@@ -21,6 +21,7 @@ import { consumeRestoreFragment } from "@/platform/restoreLink";
 import { AnalysisDrawer } from "./AnalysisDrawer";
 import { TabPager } from "./TabPager";
 import { LifeMirrorPanel } from "./LifeMirrorPanel";
+import { AskPanel } from "./AskPanel";
 import { QuestionStudioModal } from "./QuestionStudioModal";
 import type { StreamFilter } from "@/domain/streamFilters";
 
@@ -109,7 +110,7 @@ function ShellBody() {
         </div>
         <OfflineBanner />
         <main className="relative min-h-0 flex-1" data-testid={`view-${view}`}>
-          {/* All three panes stay mounted so switching keeps scroll position and the Focus deck. */}
+          {/* All panes stay mounted so switching keeps scroll position and the Focus deck. */}
           {ready && profile && (
             <div key={profile.id} className="h-full">
               <TabPager
@@ -135,6 +136,7 @@ function ShellBody() {
                     node: <StreamFeed questions={questions} onOpenAnalysis={setAnalysisId} filter={streamFilter} onFilterChange={setStreamFilter} />,
                   },
                   { id: "mirror", node: <LifeMirrorPanel questions={questions} /> },
+                  { id: "ask", node: <AskPanel /> },
                 ]}
               />
             </div>

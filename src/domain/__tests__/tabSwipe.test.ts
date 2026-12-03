@@ -18,6 +18,10 @@ describe("tab swipe arbitration", () => {
     expect(settleTab(0, 300, 400, 1, 3)).toBe(0);
     expect(settleTab(2, -300, 400, -1, 3)).toBe(2);
   });
+  it("with four tabs, Mirror swipes on to Ask and Ask is the last tab", () => {
+    expect(settleTab(2, -300, 400, -1, 4)).toBe(3);
+    expect(settleTab(3, -300, 400, -1, 4)).toBe(3);
+  });
   it("ignores starts within 24px of either edge", () => {
     expect(isNearEdge(10, 400)).toBe(true);
     expect(isNearEdge(390, 400)).toBe(true);

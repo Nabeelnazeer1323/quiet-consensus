@@ -47,7 +47,7 @@ Phase 10 note: offline caching is temporarily paused for the approved cleanup re
 
 ## Ask tab (step by step, confirm with user between steps)
 - [x] 1. Answer-on-create storage: `createWithAnswer` saves question + creator's answer in one write
-- [ ] 2. 4th tab in navigation (empty Ask pane)
+- [x] 2. 4th tab in navigation (empty Ask pane)
 - [ ] 3. Ask form with required answer
 - [ ] 4. "Your questions" list
 - [ ] 5. Old Question Studio entry points open Ask
