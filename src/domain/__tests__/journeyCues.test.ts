@@ -31,3 +31,26 @@ describe("nextJourneyCue", () => {
     expect(nextJourneyCue(EMPTY_JOURNEY, { ...ctx, voteClaimed: true })).toBeNull();
   });
 });
+
+import { nextCueDelay } from "@/domain/journeyCues";
+import { shouldShowIntro } from "@/domain/focusDeck";
+
+describe("Card #0 and the fallback next-question cue", () => {
+  it("Card #0 shows only with zero answers (fresh or reset sessions)", () => {
+    expect(shouldShowIntro(0)).toBe(true);
+    expect(shouldShowIntro(1)).toBe(false);
+    expect(shouldShowIntro(12)).toBe(false);
+  });
+  it("after Card #0 the cue waits 3.5s after the reveal, 400ms after a sheet closes", () => {
+    expect(nextCueDelay({ sawIntro: true, afterOverlay: false })).toBe(3500);
+    expect(nextCueDelay({ sawIntro: true, afterOverlay: true })).toBe(400);
+  });
+  it("without Card #0 the original 800ms / 300ms timing stays", () => {
+    expect(nextCueDelay({ sawIntro: false, afterOverlay: false })).toBe(800);
+    expect(nextCueDelay({ sawIntro: false, afterOverlay: true })).toBe(300);
+  });
+  it("cue is still blocked by overlays and retired once Question #2 is reached", () => {
+    expect(nextJourneyCue(EMPTY_JOURNEY, { answered: 1, view: "focus", overlayOpen: true })).toBeNull();
+    expect(nextJourneyCue({ ...EMPTY_JOURNEY, hasAdvancedFocusCard: true }, { answered: 1, view: "focus", overlayOpen: false })).toBeNull();
+  });
+});

@@ -1,6 +1,7 @@
 # Card #0 intro in Focus + "next question" cue tune-up
 
 ## What I found in the current app
+
 - Focus is one vertical snap list (`FocusFeed`), built once per session from the questions this profile hadn't answered (`buildFocusDeck`), followed by the end-of-deck card.
 - The "Swipe up for next question" pill **is already tappable**: it's a real button that smoothly scrolls to the second card and retires the cue. Its wrapper ignores taps but the pill itself takes them, so no fix is needed for tapping; it just gets moved onto the shared helper.
 - Today the cue shows 0.8s after Vote #1, comes back 0.3s after any sheet closes, and does a one-time 28px peek after 1.5s idle.
@@ -9,6 +10,7 @@
 - The tab is called **Mirror** in the app, so the third intro line will say "your Mirror portrait".
 
 ## Step 1 — Rules (pure logic + tests)
+
 - `shouldShowIntro(answeredCount)`: true only at 0 answers. It's decided once when Focus opens and kept for the whole session, so the card never disappears mid-session (no scroll jump). After a reload with 1+ answers it isn't mounted at all.
 - Cue timing in `src/domain/journeyCues.ts`: new `nextCueDelay({ sawIntro, afterOverlay })`:
   - saw intro → 3500ms after reveal, 400ms after a sheet closes
@@ -17,6 +19,7 @@
 - Tests: intro at 0 vs 1+ answers; delay values for each case; cue still blocked by overlays and retired once Question #2 is reached.
 
 ## Step 2 — Card #0 in Focus
+
 - New `FocusIntroCard` as the first snap item, using theme tokens only:
   - "See where you actually stand."
   - "Honest, anonymous questions on life, money, and what people rarely admit out loud."
@@ -28,17 +31,17 @@
 - Header tabs and Log in stay visible as they are now.
 
 ## Step 3 — Reset check
+
 - Card #0 has no stored flag; it depends only on answer count. Starting a fresh session / clearing data gives 0 answers, so Card #0 and the post-Vote #1 cue both come back. A test covers that.
 
 ## Verification
+
 - Run the new unit tests, then the full suite with 2 workers in the background, then check the build log and run a production build.
 - Phone-sized browser check: peek visible, tap "begin" lands on Q1, vote, cue appears after ~3.5s, tap it lands on Q2, reload skips Card #0.
 - Report back: the cue was already tappable, plus a 4-item phone checklist.
 
 ## Technical details
+
 - Files: `src/domain/journeyCues.ts` (+ tests), `src/hooks/useJourneyCues.tsx` (delay picks from `sawIntro`, exposed via `setIntroSeen`), `src/components/app/FocusFeed.tsx`, new `src/components/app/FocusIntroCard.tsx`, `src/domain/focusDeck.ts` (export `shouldShowIntro`).
 - Intro height: `h-[calc(100%-28px)] snap-start`. Snap stays mandatory.
 - No storage or database changes.
-
-## Optional ideas
-- Make session creation truly lazy (create the anonymous profile only on Vote #1). That touches identity, votes and Settings, so it's a separate piece of work.

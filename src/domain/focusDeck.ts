@@ -4,3 +4,8 @@ import type { Question } from "@/types/domain";
 export function buildFocusDeck(questions: Question[], answered: Set<string>): Question[] {
   return questions.filter((q) => !answered.has(q.id));
 }
+
+/** Card #0 (intro) shows only to someone with no answers yet; decide once per Focus mount. */
+export function shouldShowIntro(answeredCount: number): boolean {
+  return answeredCount === 0;
+}

@@ -9,6 +9,15 @@ export const CUE_RETURN_MS = 300;
 export const PEEK_IDLE_MS = 1500;
 export const PEEK_PX = 28;
 export const TABS_CUE_TIMEOUT_MS = 6000;
+/** After Card #0 the person has already swiped, so the next-question cue is a quiet fallback. */
+export const INTRO_CUE_DELAY_MS = 3500;
+export const INTRO_CUE_RETURN_MS = 400;
+
+/** Delay before a cue appears: on reveal, or after a sheet/dialog closes. */
+export function nextCueDelay(o: { sawIntro: boolean; afterOverlay: boolean }): number {
+  if (o.sawIntro) return o.afterOverlay ? INTRO_CUE_RETURN_MS : INTRO_CUE_DELAY_MS;
+  return o.afterOverlay ? CUE_RETURN_MS : CUE_DELAY_MS;
+}
 /** Mirror "taking shape" cue appears once the trait spectrums unlock. */
 export const MIRROR_UNLOCK_ANSWERS = TRAIT_UNLOCK_ANSWERS;
 

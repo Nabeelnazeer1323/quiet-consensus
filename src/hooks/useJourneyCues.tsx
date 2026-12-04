@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { CUE_DELAY_MS, CUE_RETURN_MS, nextJourneyCue, TABS_CUE_TIMEOUT_MS, type JourneyCue } from "@/domain/journeyCues";
+import { nextCueDelay, nextJourneyCue, TABS_CUE_TIMEOUT_MS, type JourneyCue } from "@/domain/journeyCues";
 import { journeyService, type JourneyFlag, type JourneyFlags } from "@/services/journeyService";
 import { EMPTY_JOURNEY } from "@/platform/journeyCues";
 import type { ViewMode } from "@/types/domain";
@@ -12,6 +12,9 @@ interface JourneyState {
   setOverlay(name: string, open: boolean): void;
   reportView(view: ViewMode): void;
   reset(): void;
+  /** Focus showed Card #0 this session: the next-question cue becomes a slower fallback. */
+  sawIntro: boolean;
+  setIntroSeen(seen: boolean): void;
 }
 
 const Ctx = createContext<JourneyState | null>(null);
@@ -25,6 +28,7 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
   const [view, setView] = useState<ViewMode>("focus");
   const [shown, setShown] = useState<JourneyCue | null>(null);
   const hadOverlay = useRef(false);
+  const [sawIntro, setIntroSeen] = useState(false);
 
   useEffect(() => {
     setFlags(journeyService.load());
@@ -44,12 +48,13 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
       setShown(null);
       return;
     }
-    const delay = hadOverlay.current ? CUE_RETURN_MS : CUE_DELAY_MS;
+    const delay = nextCueDelay({ sawIntro: sawIntro && candidate === "nextQuestion", afterOverlay: hadOverlay.current });
     const t = setTimeout(() => {
       hadOverlay.current = false;
       setShown(candidate);
     }, delay);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [candidate]);
 
   const markDone = useCallback((flag: JourneyFlag) => {
@@ -76,8 +81,8 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
   const reset = useCallback(() => setFlags(journeyService.reset()), []);
 
   const value = useMemo(
-    () => ({ cue: candidate && shown === candidate ? shown : null, flags, markDone, setOverlay, reportView: setView, reset }),
-    [candidate, shown, flags, markDone, setOverlay, reset],
+    () => ({ cue: candidate && shown === candidate ? shown : null, flags, markDone, setOverlay, reportView: setView, reset, sawIntro, setIntroSeen }),
+    [candidate, shown, flags, markDone, setOverlay, reset, sawIntro],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
