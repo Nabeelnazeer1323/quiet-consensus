@@ -121,6 +121,7 @@ function ShellBody() {
                     node: (
                       <FocusFeed questions={questions} onOpenAnalysis={setAnalysisId}
                         onSuggest={() => setView("ask")}
+                        onOpenMirror={() => setView("mirror")}
                         onBrowseTrending={() => {
                           setStreamFilter("trending");
                           setView("stream");

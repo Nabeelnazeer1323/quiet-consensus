@@ -1,5 +1,14 @@
 /** Closing card of the Focus deck: no dead end, two clear next steps. */
-export function EndOfBatchWorkshop({ onSuggest, onBrowseTrending }: { onSuggest: () => void; onBrowseTrending: () => void }) {
+export function EndOfBatchWorkshop({
+  onSuggest,
+  onBrowseTrending,
+  onReviewAll,
+}: {
+  onSuggest: () => void;
+  onBrowseTrending: () => void;
+  /** Shown once every question is answered: switch Focus into review mode. */
+  onReviewAll?: (() => void) | undefined;
+}) {
   return (
     <section className="flex h-full snap-start flex-col justify-center gap-6 px-7" data-testid="end-of-deck">
       <div className="flex flex-col gap-3">
@@ -20,6 +29,11 @@ export function EndOfBatchWorkshop({ onSuggest, onBrowseTrending }: { onSuggest:
         <button onClick={onBrowseTrending} className="min-h-12 rounded-xl border border-line text-sm text-fg-secondary hover:bg-tint">
           Browse Trending in Stream View
         </button>
+        {onReviewAll && (
+          <button onClick={onReviewAll} className="min-h-11 text-sm text-fg-muted underline-offset-4 hover:underline">
+            Review all answers
+          </button>
+        )}
       </div>
     </section>
   );

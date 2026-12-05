@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { PEEK_IDLE_MS, PEEK_PX } from "@/domain/journeyCues";
 import { useJourneyCues } from "@/hooks/useJourneyCues";
@@ -11,13 +11,17 @@ import { useVotes } from "@/hooks/useVotes";
 import type { Question } from "@/types/domain";
 import { QuestionCard } from "./QuestionCard";
 import { EndOfBatchWorkshop } from "./EndOfBatchWorkshop";
-import { buildFocusDeck, shouldShowIntro } from "@/domain/focusDeck";
+import { getFocusDeckState, shouldShowIntro } from "@/domain/focusDeck";
+import { FocusReviewHeroCard } from "./FocusReviewHeroCard";
+import { FocusReviewEndCard } from "./FocusReviewEndCard";
 import { FocusIntroCard } from "./FocusIntroCard";
 import { plotTwistFor } from "@/domain/plotTwist";
 import { pctExcludingEscape } from "@/domain/stealthProfile";
 
 /**
  * Snap feed of questions this persona hadn't answered when the deck opened.
+ * Once every question is answered it becomes review mode: completion card at index 0,
+ * the whole batch revealed below, and a back-to-top card at the end.
  * Cards answered during the session stay revealed in place; previously answered ones
  * live in Stream (prevents cherry-picking). Parent keys this by profile id.
  * Calibration pacing counts Focus answers only.
@@ -27,16 +31,23 @@ export function FocusFeed({
   onOpenAnalysis,
   onSuggest,
   onBrowseTrending,
+  onOpenMirror,
 }: {
   questions: Question[];
   onOpenAnalysis: (id: string) => void;
   onSuggest: () => void;
   onBrowseTrending: () => void;
+  onOpenMirror: () => void;
 }) {
-  const { votes, vote, recordCalibrationGuess } = useVotes();
+  const { votes, vote, recordCalibrationGuess, lockChange } = useVotes();
   const { profile } = useAnonymousIdentity();
   const pacing = useCalibrationPacing(profile!.id);
-  const [deck] = useState(() => buildFocusDeck(questions, new Set(Object.keys(votes))));
+  // Snapshot at mount (answering never removes a card mid-reveal); replaced only by explicit switches below.
+  const [snap, setSnap] = useState(() => getFocusDeckState(questions, new Set(Object.keys(votes))));
+  const { deck } = snap;
+  const review = snap.mode === "review";
+  const live = useMemo(() => getFocusDeckState(questions, new Set(Object.keys(votes))), [questions, votes]);
+  const [scrollTopTick, setScrollTopTick] = useState(0);
   // Decided once per mount so Card #0 never vanishes mid-session (no scroll jump).
   const [showIntro] = useState(() => shouldShowIntro(Object.keys(votes).length));
   const [calibrating, setCalibrating] = useState<string | null>(null);
@@ -48,11 +59,11 @@ export function FocusFeed({
   const peeked = useRef(false);
   const [touch, setTouch] = useState(true);
   useEffect(() => setTouch(isTouchDevice()), []);
-  const nextCue = cue === "nextQuestion";
+  const nextCue = cue === "nextQuestion" && !review;
   const [lastVoted, setLastVoted] = useState<string | null>(null);
 
   /** Top of the first question card (after Card #0 when it's shown). */
-  const firstQuestionTop = () => (showIntro ? ((feedRef.current?.children[1] as HTMLElement | undefined)?.offsetTop ?? 0) : 0);
+  const firstQuestionTop = () => (showIntro || review ? ((feedRef.current?.children[1] as HTMLElement | undefined)?.offsetTop ?? 0) : 0);
 
   /** Smoothly scroll to the snap item after the one currently in view. Shared by Card #0 and the next-question cue. */
   const scrollToNextCard = () => {
@@ -62,6 +73,21 @@ export function FocusFeed({
     const next = items.find((c) => c.offsetTop > el.scrollTop + 4);
     el.scrollTo?.({ top: next?.offsetTop ?? el.scrollTop + el.clientHeight, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   };
+
+  const scrollToTop = () => {
+    feedRef.current?.scrollTo?.({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  };
+
+  /** Swap the snapshot for the live deck (review <-> active) and land on its first slot. */
+  const switchToLive = () => {
+    lockChange();
+    setSnap(live);
+    setScrollTopTick((t) => t + 1);
+  };
+  useEffect(() => {
+    if (scrollTopTick) feedRef.current?.scrollTo?.({ top: 0, behavior: "auto" });
+  }, [scrollTopTick]);
+  const newQuestionReady = review && live.mode === "active";
 
   // Moving past the first question retires the "next question" cue for good.
   const onScroll = () => {
@@ -116,7 +142,10 @@ export function FocusFeed({
   return (
     <div className="relative h-full">
     <div ref={feedRef} onScroll={onScroll} className="h-full snap-y snap-mandatory overflow-y-scroll overscroll-contain scrollbar-none" data-testid="focus-feed">
-      {showIntro && <FocusIntroCard touch={touch} onBegin={scrollToNextCard} />}
+      {showIntro && !review && <FocusIntroCard touch={touch} onBegin={scrollToNextCard} />}
+      {review && (
+        <FocusReviewHeroCard total={deck.length} touch={touch} onReview={scrollToNextCard} onAsk={onSuggest} onOpenMirror={onOpenMirror} />
+      )}
       {deck.map((q, i) => {
         const optionId = votes[q.id]?.optionId;
         const rec = pacing.results[q.id];
@@ -140,10 +169,23 @@ export function FocusFeed({
             />
         );
       })}
-      <EndOfBatchWorkshop onSuggest={onSuggest} onBrowseTrending={onBrowseTrending} />
+      {review ? (
+        <FocusReviewEndCard onBackToTop={scrollToTop} onBrowseStream={onBrowseTrending} />
+      ) : (
+        <EndOfBatchWorkshop
+          onSuggest={onSuggest}
+          onBrowseTrending={onBrowseTrending}
+          onReviewAll={live.mode === "review" ? switchToLive : undefined}
+        />
+      )}
     </div>
     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-[max(env(safe-area-inset-bottom),1rem)]">
       <AnimatePresence>
+        {newQuestionReady && (
+          <JourneyCuePill testId="cue-new-question" icon="up" onClick={switchToLive}>
+            New question ready
+          </JourneyCuePill>
+        )}
         {nextCue && (
           <JourneyCuePill
             testId="cue-next-question"
